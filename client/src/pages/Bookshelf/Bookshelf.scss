@@ -1,10 +1,23 @@
 @use "../../styles/partials/variables" as *;
 
+// Wood-toned ledge the books stand on
+$shelf-top: #b07a52;
+$shelf-front: #8a5a3a;
+
+@mixin ledge {
+  height: 0.875rem;
+  background: linear-gradient($shelf-top 0 35%, $shelf-front 35% 100%);
+  border-radius: 2px;
+  box-shadow: 0 10px 14px -6px rgba(60, 30, 15, 0.35);
+}
+
 .bookshelf {
-  &__grid {
+  &__shelves {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-    gap: 2rem 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 3rem 2rem;
+    padding: 1rem 0 0.5rem;
+    overflow-x: clip; // the ledges below run past the edges; clip them to the page
   }
 
   &__book {
@@ -15,49 +28,52 @@
   &__link {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
     color: inherit;
     text-decoration: none;
 
     &:hover .bookshelf__cover {
-      transform: translateY(-4px);
-      box-shadow: $shadow;
+      transform: translateY(-6px) rotate(-1deg);
+    }
+  }
+
+  // Each cover draws a very wide ledge under itself. All covers in a row are the same
+  // height, so their ledges overlap into one continuous shelf across the page.
+  &__spot {
+    position: relative;
+    padding: 0 0.5rem;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: -100vw;
+      right: -100vw;
+      @include ledge;
     }
   }
 
   &__cover {
-    margin-bottom: 0.5rem;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    z-index: 1;
+    border-radius: 2px 4px 4px 2px; // flat spine side, like a real book
+    box-shadow:
+      inset 3px 0 4px -2px rgba(0, 0, 0, 0.35),
+      2px 2px 6px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease;
   }
 
   &__title {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
     font-weight: 600;
-    font-size: 0.9375rem;
-    line-height: 1.3;
+    line-height: 1.25;
   }
 
   &__author {
+    margin-top: 0.125rem;
     color: $text-muted;
     font-size: 0.8125rem;
-  }
-
-  &__notice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
-    padding: 0.875rem 1.125rem;
-    border: 1px solid #fde68a;
-    border-radius: $radius;
-    background: #fffbeb;
-    color: #92400e;
-    font-size: 0.9375rem;
-
-    a {
-      color: inherit;
-      font-weight: 700;
-    }
   }
 
   &__remove {
@@ -66,19 +82,36 @@
     gap: 0.25rem;
     align-self: flex-start;
     margin-top: 0.5rem;
-    padding: 0.3rem 0.7rem;
-    border: 1px solid $border;
-    border-radius: 999px;
-    background: $surface;
+    padding: 0;
+    border: none;
+    background: none;
     color: $text-muted;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     cursor: pointer;
-    transition: color 0.15s, border-color 0.15s;
 
     &:hover {
-      color: $accent;
-      border-color: $accent;
+      color: $brand;
+      text-decoration: underline;
+    }
+  }
+
+  &__notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid #d97706;
+    border-radius: 0 $radius-sm $radius-sm 0;
+    background: #fdf3e1;
+    color: #7c4a0b;
+    font-size: 0.9375rem;
+
+    a {
+      color: inherit;
+      font-weight: 700;
     }
   }
 
@@ -88,10 +121,14 @@
     align-items: center;
     gap: 1rem;
     padding: 3rem 1rem;
-    border: 2px dashed $border;
-    border-radius: $radius-lg;
     color: $text-muted;
     text-align: center;
+  }
+
+  &__empty-shelf {
+    width: min(20rem, 100%);
+    margin-bottom: 0.5rem;
+    @include ledge;
   }
 
   &__cta {

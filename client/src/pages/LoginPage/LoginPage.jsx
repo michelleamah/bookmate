@@ -40,11 +40,11 @@ const LoginPage = () => {
     <div className="login">
       <form className="login__card" onSubmit={handleSubmit}>
         <span className="login__icon"><BookHeart size={24} /></span>
-        <h1 className="login__title">{isSignup ? 'Create your account' : 'Welcome back'}</h1>
+        <h1 className="login__title">{isSignup ? 'Join the book club' : 'Welcome back, reader'}</h1>
         <p className="login__subtitle">
           {isSignup
-            ? 'Save your bookshelf and reviews so they follow you to any device.'
-            : 'Log in to see your bookshelf.'}
+            ? 'Keep your TBR pile and notes on any device.'
+            : 'Your TBR pile missed you.'}
         </p>
 
         <label className="login__field">

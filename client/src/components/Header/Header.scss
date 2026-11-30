@@ -4,7 +4,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(255, 255, 255, 0.85);
+  background: color-mix(in srgb, $page-bg 88%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid $border;
 
@@ -15,7 +15,8 @@
     gap: 1rem;
     max-width: $content-width;
     margin: 0 auto;
-    padding: 0.75rem 1.25rem;
+    padding: 0 1.25rem;
+    height: 4rem;
   }
 
   &__logo {
@@ -23,8 +24,8 @@
     align-items: center;
     gap: 0.5rem;
     justify-self: start;
-    color: $text;
-    font-size: 1.25rem;
+    color: $brand;
+    font-size: 1.375rem;
     @include display-heading;
     text-decoration: none;
   }
@@ -32,33 +33,32 @@
   &__logo-icon {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 10px;
-    background: $gradient;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 7px;
+    background: $brand;
     color: white;
   }
 
   &__nav {
     display: flex;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border-radius: 999px;
-    background: $page-bg;
-    border: 1px solid $border;
+    gap: 1.75rem;
+    height: 100%;
   }
 
+  // Plain text links; the current page gets a berry underline
   &__link {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    padding: 0.4rem 0.9rem;
-    border-radius: 999px;
+    height: 100%;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
     color: $text-muted;
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 0.9375rem;
+    font-weight: 500;
     text-decoration: none;
-    transition: color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    transition: color 0.15s, border-color 0.15s;
 
     &:hover {
       color: $text;
@@ -66,18 +66,18 @@
 
     &--active {
       color: $text;
-      background: $surface;
-      box-shadow: $shadow-sm;
+      border-bottom-color: $brand;
     }
   }
 
   &__count {
     min-width: 1.25rem;
-    padding: 0 0.35rem;
-    border-radius: 999px;
-    background: $brand;
-    color: white;
-    font-size: 0.6875rem;
+    padding: 0 0.3rem;
+    border-radius: 5px;
+    background: color-mix(in srgb, $brand 12%, transparent);
+    color: $brand;
+    font-size: 0.75rem;
+    font-weight: 700;
     line-height: 1.25rem;
     text-align: center;
   }
@@ -95,7 +95,7 @@
     gap: 0.375rem;
     color: $text-muted;
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
 
     @include tablet {
       display: inline-flex;
@@ -108,7 +108,7 @@
     width: 2.25rem;
     height: 2.25rem;
     border: 1px solid $border;
-    border-radius: 50%;
+    border-radius: $radius-button;
     background: $surface;
     color: $text-muted;
     cursor: pointer;
@@ -119,8 +119,8 @@
   }
 
   &__login {
-    @include button-primary;
-    padding: 0.5rem 1.1rem;
+    @include button-secondary;
+    padding: 0.45rem 1rem;
     font-size: 0.875rem;
   }
 
@@ -128,12 +128,16 @@
   @media (max-width: 640px) {
     &__inner {
       grid-template-columns: 1fr auto;
+      height: auto;
+      padding-top: 0.75rem;
+      row-gap: 0.25rem;
     }
 
     &__nav {
       grid-column: 1 / -1;
       grid-row: 2;
       justify-content: center;
+      height: 2.75rem;
     }
   }
 }

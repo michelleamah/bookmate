@@ -1,17 +1,17 @@
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Ghost, Heart, Landmark, Rocket, Search, WandSparkles, Zap } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Ghost, Heart, Landmark, Rocket, Search, WandSparkles, Zap } from 'lucide-react';
 import './GenreSelection.scss';
 
-// `subject` is the Open Library subject the server looks up; `color` tints the icon tile.
+// `subject` is the Open Library subject the server looks up; `color` is the genre's accent.
 const GENRES = [
-  { icon: BookOpen, label: 'Fiction', subject: 'fiction', color: '#2563eb' },
-  { icon: Landmark, label: 'Non-Fiction', subject: 'nonfiction', color: '#0d9488' },
-  { icon: Rocket, label: 'Science Fiction', subject: 'science_fiction', color: '#7c3aed' },
-  { icon: WandSparkles, label: 'Fantasy', subject: 'fantasy', color: '#c026d3' },
-  { icon: Search, label: 'Mystery', subject: 'mystery', color: '#475569' },
-  { icon: Heart, label: 'Romance', subject: 'romance', color: '#e11d48' },
-  { icon: Zap, label: 'Thriller', subject: 'thriller', color: '#d97706' },
-  { icon: Ghost, label: 'Horror', subject: 'horror', color: '#334155' },
+  { icon: BookOpen, label: 'Fiction', blurb: 'Big feelings, small towns, life stories.', subject: 'fiction', color: '#9f1239' },
+  { icon: Landmark, label: 'Non-Fiction', blurb: 'True stories and big ideas.', subject: 'nonfiction', color: '#0f766e' },
+  { icon: Rocket, label: 'Science Fiction', blurb: 'Other worlds, other futures.', subject: 'science_fiction', color: '#4338ca' },
+  { icon: WandSparkles, label: 'Fantasy', blurb: 'Dragons, magic and long journeys.', subject: 'fantasy', color: '#7e22ce' },
+  { icon: Search, label: 'Mystery', blurb: 'Clues, suspects, one last twist.', subject: 'mystery', color: '#334155' },
+  { icon: Heart, label: 'Romance', blurb: 'Slow burns and happy endings.', subject: 'romance', color: '#be123c' },
+  { icon: Zap, label: 'Thriller', blurb: 'Read it in one sitting.', subject: 'thriller', color: '#b45309' },
+  { icon: Ghost, label: 'Horror', blurb: 'Best read with the lights on.', subject: 'horror', color: '#3f3f46' },
 ];
 
 const GenreSelection = () => {
@@ -19,18 +19,22 @@ const GenreSelection = () => {
 
   return (
     <div className="page genre">
-      <h1 className="page-title">Choose your next adventure</h1>
-      <p className="page-subtitle">Pick a genre and we&apos;ll find 5 books for you to swipe through.</p>
+      <h1 className="page-title">Who&apos;s your type?</h1>
+      <p className="page-subtitle">Pick a genre and we&apos;ll line up five books for you to meet.</p>
       <div className="genre__grid">
-        {GENRES.map(({ icon: Icon, label, subject, color }) => (
+        {GENRES.map(({ icon: Icon, label, blurb, subject, color }) => (
           <button
             key={subject}
             className="genre__card"
             style={{ '--genre-color': color }}
             onClick={() => navigate('/browse', { state: { genre: subject, label } })}
           >
-            <span className="genre__icon"><Icon size={26} strokeWidth={1.75} /></span>
-            {label}
+            <span className="genre__top">
+              <Icon size={20} strokeWidth={1.75} className="genre__icon" />
+              <ArrowUpRight size={18} className="genre__arrow" />
+            </span>
+            <span className="genre__name">{label}</span>
+            <span className="genre__blurb">{blurb}</span>
           </button>
         ))}
       </div>
