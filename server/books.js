@@ -1,9 +1,12 @@
 // Book data from Open Library: random picks per genre (in the reader's language), with short descriptions.
 const express = require('express');
+const { cleanTopics, scoreBook } = require('./recommend');
 
 const OPEN_LIBRARY = 'https://openlibrary.org';
 const MAX_BOOKS_PER_ROUND = 10;
-const POOL_SIZE = 40; // books fetched per request before picking at random
+const POOL_SIZE = 50; // books fetched per request before picking at random
+const MAX_PER_AUTHOR = 2; // so one favourite author can't take over a round
+const DISCOVERY_SHARE = 0.3; // even with a taste profile, keep ~30% of each round random so readers find new things
 const MAX_DEPTH = 1000; // dig at most this far into a genre (beyond that, books get obscure)
 const MAX_DESCRIPTION_LENGTH = 280;
 
@@ -79,37 +82,82 @@ const toBook = (doc) => {
     title: edition?.title || doc.title,
     author: doc.author_name?.[0] || 'Unknown author',
     coverId: edition?.cover_i || doc.cover_i || null,
+    topics: cleanTopics(doc.subject),
   };
 };
 
-const SEARCH_FIELDS = 'key,title,author_name,cover_i,editions,editions.title,editions.cover_i';
+const SEARCH_FIELDS = 'key,title,author_name,cover_i,subject,editions,editions.title,editions.cover_i';
 
-const searchUrl = (slug, languageCode, offset) => {
-  const query = [`subject:"${slug}"`, languageCode && `language:${languageCode}`].filter(Boolean).join(' ');
-  const params = new URLSearchParams({ q: query, fields: SEARCH_FIELDS, limit: POOL_SIZE, offset });
-  return `${OPEN_LIBRARY}/search.json?${params}`;
+const quote = (text) => `"${String(text).replace(/["\\]/g, '')}"`;
+
+// Searches one genre (+ language), optionally narrowed to books matching the reader's taste.
+// Starts at a random spot in the results so rounds differ.
+const searchBooks = async ({ slug, languageCode, taste }) => {
+  const tasteClause = taste && [
+    ...taste.likes.map((topic) => `subject:${quote(topic)}`),
+    ...taste.authors.map((author) => `author_name:${quote(author)}`),
+  ].join(' OR ');
+  const query = [`subject:${quote(slug)}`, tasteClause && `(${tasteClause})`, languageCode && `language:${languageCode}`]
+    .filter(Boolean)
+    .join(' AND ');
+
+  const params = new URLSearchParams({ q: query, fields: SEARCH_FIELDS, limit: POOL_SIZE, offset: randomOffset(query) });
+  const { docs = [], numFound } = await getJson(`${OPEN_LIBRARY}/search.json?${params}`);
+  if (numFound) poolSizes.set(query, numFound);
+  return docs.map(toBook).filter((book) => book.coverId); // books without covers look broken
 };
 
-// GET /api/books?genre=fantasy&language=en&count=10 -> random books (with descriptions)
+// ?like=Dragons&like=Magic -> ['Dragons', 'Magic'] (at most 5, strongest first)
+const listParam = (value) => [].concat(value ?? []).filter(Boolean).slice(0, 5);
+
+// GET /api/books?genre=fantasy&language=en&count=10&like=Dragons&dislike=Vampires&author=Terry%20Pratchett
+// -> up to `count` books. With a taste profile, ~70% are ranked picks for the reader (each with a
+//    `reason`, e.g. { type: 'topic', value: 'Dragons' }) and ~30% are random discovery picks.
 router.get('/', async (req, res) => {
   const { genre, language = 'en' } = req.query;
-  const count = Math.min(Math.max(parseInt(req.query.count, 10) || 5, 1), MAX_BOOKS_PER_ROUND);
   if (!genre) {
     return res.status(400).json({ error: 'Please provide a genre, e.g. /api/books?genre=fantasy' });
   }
   if (!(language in LANGUAGES)) {
     return res.status(400).json({ error: `Language must be one of: ${Object.keys(LANGUAGES).join(', ')}` });
   }
+  const count = Math.min(Math.max(parseInt(req.query.count, 10) || 5, 1), MAX_BOOKS_PER_ROUND);
+  const taste = { likes: listParam(req.query.like), dislikes: listParam(req.query.dislike), authors: listParam(req.query.author) };
+  const hasTaste = taste.likes.length > 0 || taste.authors.length > 0;
 
   try {
-    const slug = toSubjectSlug(genre);
-    const poolKey = `${slug}:${language}`;
-    const { docs = [], numFound } = await getJson(searchUrl(slug, LANGUAGES[language], randomOffset(poolKey)));
-    if (numFound) poolSizes.set(poolKey, numFound);
+    const base = { slug: toSubjectSlug(genre), languageCode: LANGUAGES[language] };
+    const [discoveryPool, tastePool] = await Promise.all([
+      searchBooks(base),
+      hasTaste ? searchBooks({ ...base, taste }).catch(() => []) : [],
+    ]);
 
-    const books = docs.map(toBook).filter((book) => book.coverId); // books without covers look broken
-    const picks = pickRandom(books, count);
+    // Picks for you: best matches first, with a little shuffling among the top so rounds vary
+    const forYouCount = hasTaste ? count - Math.max(1, Math.round(count * DISCOVERY_SHARE)) : 0;
+    const ranked = tastePool
+      .map((book) => ({ ...book, ...scoreBook(book, taste) }))
+      .filter((book) => book.score > 0)
+      .sort((a, b) => b.score - a.score);
+    const forYou = [];
+    const perAuthor = new Map();
+    for (const book of pickRandom(ranked.slice(0, forYouCount * 3), forYouCount * 3)) {
+      const n = perAuthor.get(book.author) ?? 0;
+      if (forYou.length === forYouCount || n >= MAX_PER_AUTHOR) continue;
+      perAuthor.set(book.author, n + 1);
+      forYou.push(book);
+    }
 
+    // Discovery picks: random, but skip books that clearly hit the reader's dislikes
+    const taken = new Set(forYou.map((book) => book.id));
+    const discovery = pickRandom(
+      discoveryPool.filter((book) => !taken.has(book.id) && scoreBook(book, taste).score > -3),
+      count - forYou.length,
+    ).map((book) => {
+      const { score, reason } = scoreBook(book, taste);
+      return { ...book, reason: score > 0 ? reason : null }; // a lucky random pick can still match your taste
+    });
+
+    const picks = pickRandom([...forYou, ...discovery], count).map(({ score, ...book }) => book);
     const descriptions = await Promise.all(picks.map((book) => fetchDescription(book.id)));
     res.json(picks.map((book, i) => ({ ...book, description: descriptions[i] })));
   } catch (error) {

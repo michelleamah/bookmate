@@ -1,6 +1,7 @@
 // When nobody is logged in, the shelf and reviews are kept in this browser's localStorage.
 const SHELF_KEY = 'bookmate:shelf';
 const REVIEWS_KEY = 'bookmate:reviews';
+const TASTE_KEY = 'bookmate:taste';
 
 const read = (key, fallback) => {
   try {
@@ -24,14 +25,17 @@ const migrateOldShelf = () => {
 export const loadGuestLibrary = () => ({
   shelf: read(SHELF_KEY, null) ?? migrateOldShelf(),
   reviews: read(REVIEWS_KEY, {}),
+  taste: read(TASTE_KEY, null),
 });
 
-export const saveGuestLibrary = ({ shelf, reviews }) => {
+export const saveGuestLibrary = ({ shelf, reviews, taste }) => {
   localStorage.setItem(SHELF_KEY, JSON.stringify(shelf));
   localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
+  localStorage.setItem(TASTE_KEY, JSON.stringify(taste));
 };
 
 export const clearGuestLibrary = () => {
   localStorage.removeItem(SHELF_KEY);
   localStorage.removeItem(REVIEWS_KEY);
+  localStorage.removeItem(TASTE_KEY);
 };

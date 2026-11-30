@@ -1,13 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '../utils/api.js';
 import { loadGuestLibrary, saveGuestLibrary, clearGuestLibrary } from '../utils/guestStorage.js';
+import { emptyTaste, mergeTastes, recordSwipe } from '../utils/taste.js';
 
 // One place that knows who is logged in and what's on their shelf.
 // Logged in  -> the library is saved to the server (follows you to any device).
 // Logged out -> the library is saved in this browser only.
 const LibraryContext = createContext(null);
 
-const EMPTY = { shelf: [], reviews: {} };
+const EMPTY = { shelf: [], reviews: {}, taste: emptyTaste() };
+
+// Libraries saved before taste profiles existed don't have one yet
+const withTaste = (library) => ({ ...library, taste: library.taste ?? emptyTaste() });
 
 // When a guest logs in, keep what they saved before logging in.
 const mergeLibraries = (account, guest) => {
@@ -16,7 +20,11 @@ const mergeLibraries = (account, guest) => {
   Object.entries(guest.reviews).forEach(([id, list]) => {
     reviews[id] = [...(reviews[id] ?? []), ...list];
   });
-  return { shelf: [...account.shelf, ...guest.shelf.filter((book) => !ids.has(book.id))], reviews };
+  return {
+    shelf: [...account.shelf, ...guest.shelf.filter((book) => !ids.has(book.id))],
+    reviews,
+    taste: mergeTastes(account.taste, guest.taste),
+  };
 };
 
 export const LibraryProvider = ({ children }) => {
@@ -25,9 +33,9 @@ export const LibraryProvider = ({ children }) => {
   const [library, setLibrary] = useState(EMPTY);
 
   const loadAccountLibrary = useCallback(async () => {
-    const guest = loadGuestLibrary();
-    const account = await api.getLibrary();
-    const hasGuestData = guest.shelf.length > 0 || Object.keys(guest.reviews).length > 0;
+    const guest = withTaste(loadGuestLibrary());
+    const account = withTaste(await api.getLibrary());
+    const hasGuestData = guest.shelf.length > 0 || Object.keys(guest.reviews).length > 0 || guest.taste.swipes > 0;
     const merged = hasGuestData ? mergeLibraries(account, guest) : account;
     if (hasGuestData) {
       await api.saveLibrary(merged);
@@ -43,7 +51,7 @@ export const LibraryProvider = ({ children }) => {
         setUser(currentUser);
         await loadAccountLibrary().catch(() => setLibrary(EMPTY));
       } else {
-        setLibrary(loadGuestLibrary());
+        setLibrary(withTaste(loadGuestLibrary()));
       }
       setReady(true);
     });
@@ -76,6 +84,7 @@ export const LibraryProvider = ({ children }) => {
       ready,
       shelf: library.shelf,
       reviews: library.reviews,
+      taste: library.taste,
 
       findBook: (id) => library.shelf.find((book) => book.id === id),
       isOnShelf: (id) => library.shelf.some((book) => book.id === id),
@@ -85,6 +94,9 @@ export const LibraryProvider = ({ children }) => {
       removeFromShelf: (id) => update((lib) => ({ ...lib, shelf: lib.shelf.filter((book) => book.id !== id) })),
       updateBook: (id, changes) =>
         update((lib) => ({ ...lib, shelf: lib.shelf.map((book) => (book.id === id ? { ...book, ...changes } : book)) })),
+      // Every like or skip teaches the taste profile
+      recordSwipe: (book, liked) => update((lib) => ({ ...lib, taste: recordSwipe(lib.taste, book, liked) })),
+      resetTaste: () => update((lib) => ({ ...lib, taste: emptyTaste() })),
       addReview: (id, review) =>
         update((lib) => ({ ...lib, reviews: { ...lib.reviews, [id]: [...(lib.reviews[id] ?? []), review] } })),
 
@@ -93,7 +105,7 @@ export const LibraryProvider = ({ children }) => {
       logOut: async () => {
         await api.logOut();
         setUser(null);
-        setLibrary(loadGuestLibrary());
+        setLibrary(withTaste(loadGuestLibrary()));
       },
     };
   }, [user, ready, library, update, loadAccountLibrary]);

@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Heart, X } from 'lucide-react';
+import { Heart, Sparkles, X } from 'lucide-react';
 import BookCover from '../../components/BookCover/BookCover.jsx';
 import { useLibrary } from '../../context/LibraryContext.jsx';
 import { fetchBooks, coverUrl } from '../../utils/api.js';
 import { getLanguage } from '../../utils/preferences.js';
+import { isLearning, reasonText, tasteHints } from '../../utils/taste.js';
 import './BookSwiper.scss';
 
 const ROUND_SIZE = 10;
@@ -14,7 +15,7 @@ const TODAY = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 
 
 const BookSwiper = () => {
   const navigate = useNavigate();
-  const { addToShelf, isOnShelf, user } = useLibrary();
+  const { addToShelf, isOnShelf, recordSwipe, taste, shelf, user } = useLibrary();
   const { genre, label, language = getLanguage() } = useLocation().state || {};
   const [books, setBooks] = useState([]);
   const [index, setIndex] = useState(0);
@@ -24,17 +25,18 @@ const BookSwiper = () => {
 
   const seen = useRef(new Set()); // books already shown this visit, so rounds don't repeat
   const nextRound = useRef(null); // the next round, loading in the background
-  const isOnShelfRef = useRef(isOnShelf);
-  isOnShelfRef.current = isOnShelf;
+  // Read the latest shelf and taste when a round is requested, without re-running effects on every swipe
+  const latest = useRef({ isOnShelf, taste });
+  latest.current = { isOnShelf, taste };
 
-  // One round = up to 10 books you haven't seen yet and haven't already saved
-  const loadRound = useCallback(
-    () =>
-      fetchBooks(genre, language, ROUND_SIZE).then((data) =>
-        data.filter((b) => !seen.current.has(b.id) && !isOnShelfRef.current(b.id)),
-      ),
-    [genre, language],
-  );
+  // One round = up to 10 books you haven't seen, skipped before, or saved, ranked by your taste so far
+  const loadRound = useCallback(() => {
+    const { taste: currentTaste } = latest.current;
+    const skipped = new Set(currentTaste.skipped);
+    return fetchBooks(genre, language, ROUND_SIZE, tasteHints(currentTaste)).then((data) =>
+      data.filter((b) => !seen.current.has(b.id) && !skipped.has(b.id) && !latest.current.isOnShelf(b.id)),
+    );
+  }, [genre, language]);
 
   const startRound = (roundBooks) => {
     setBooks(roundBooks);
@@ -75,7 +77,13 @@ const BookSwiper = () => {
 
   const nextBook = () => setIndex((i) => i + 1);
 
+  const handleSkip = () => {
+    recordSwipe(book, false);
+    nextBook();
+  };
+
   const handleLike = () => {
+    recordSwipe(book, true);
     addToShelf(book);
     setLikedThisRound((n) => n + 1);
     setShowMatch(true);
@@ -154,9 +162,16 @@ const BookSwiper = () => {
         ))}
       </div>
 
+      {isLearning(taste) && <p className="browse__learning">BookMate learns your taste with every swipe</p>}
+
       <article className="browse__card" key={book.id}>
         <BookCover book={book} className="browse__cover" />
         <div className="browse__info">
+          {book.reason && (
+            <p className="browse__reason">
+              <Sparkles size={14} /> {reasonText(book.reason, shelf)}
+            </p>
+          )}
           <h1 className="browse__title">{book.title}</h1>
           <p className="browse__author">{book.author}</p>
           <p className="browse__description">{book.description || 'No description available for this book yet.'}</p>
@@ -164,7 +179,7 @@ const BookSwiper = () => {
       </article>
 
       <div className="browse__actions">
-        <button className="browse__action browse__action--skip" onClick={nextBook} aria-label="Skip" title="Skip">
+        <button className="browse__action browse__action--skip" onClick={handleSkip} aria-label="Skip" title="Skip">
           <X size={28} strokeWidth={2.5} />
         </button>
         <button className="browse__action browse__action--like" onClick={handleLike} aria-label="Want to read" title="Want to read">

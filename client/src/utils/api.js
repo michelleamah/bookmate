@@ -12,8 +12,12 @@ const request = async (path, { method = 'GET', body } = {}) => {
 };
 
 // Books
-export const fetchBooks = (genre, language, count) =>
-  request(`/books?${new URLSearchParams({ genre, language, count })}`);
+// `hints` = the reader's strongest likes/dislikes (see utils/taste.js), sent as repeated params
+export const fetchBooks = (genre, language, count, hints = {}) => {
+  const params = new URLSearchParams({ genre, language, count });
+  Object.entries(hints).forEach(([key, values]) => values.forEach((value) => params.append(key, value)));
+  return request(`/books?${params}`);
+};
 export const fetchDescription = (id) =>
   request(`/books/${encodeURIComponent(id)}/description`)
     .then((data) => data.description)

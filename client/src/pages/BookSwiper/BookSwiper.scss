@@ -73,6 +73,26 @@
     min-width: 0;
   }
 
+  &__reason {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    align-self: flex-start;
+    margin-bottom: 0.25rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: color-mix(in srgb, $brand 9%, transparent);
+    color: $brand;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  &__learning {
+    margin-top: -0.75rem;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.8125rem;
+  }
+
   &__title {
     font-size: 1.5rem;
     @include display-heading;

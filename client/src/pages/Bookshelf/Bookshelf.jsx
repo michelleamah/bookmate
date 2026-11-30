@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Check, CloudOff } from 'lucide-react';
 import BookCover from '../../components/BookCover/BookCover.jsx';
+import TastePanel from '../../components/TastePanel/TastePanel.jsx';
 import { useLibrary } from '../../context/LibraryContext.jsx';
 import './Bookshelf.scss';
 
@@ -22,6 +23,8 @@ const Bookshelf = () => {
           <Link to="/login" state={{ from: '/bookshelf' }}>Log in to keep your pile</Link>
         </div>
       )}
+
+      <TastePanel />
 
       {count === 0 ? (
         <div className="bookshelf__empty">
