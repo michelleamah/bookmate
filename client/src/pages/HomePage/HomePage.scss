@@ -1,6 +1,4 @@
-@use "../../styles/partials/_fonts.scss" as *;
-@use "../../styles/partials/_variables.scss" as *;
-@use "../../styles/partials/_mixins.scss" as *;
+@use "../../styles/partials/variables" as *;
 
 .home {
   display: flex;
@@ -9,7 +7,7 @@
   justify-content: center;
   padding-top: 2rem;
   height: 100vh;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/src/assets/images/books.jpg');
+  background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('../../assets/images/books.jpg');
   background-size: cover; 
   background-position: center;
   background-repeat: no-repeat;
@@ -34,6 +32,9 @@
   }
 
   &__button {
+    display: inline-block;
+    text-decoration: none;
+    border-radius: 1.5rem;
     padding: 0.625rem 1.25rem;
     font-size: 1.2rem;
     background: $background; 

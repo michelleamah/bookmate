@@ -1,19 +1,22 @@
+// Loaded once from index.scss. Paths start at the client folder root (Vite resolves them).
+$font-dir: '/src/assets/fonts/montserrat';
+
 @font-face {
-    font-family: "montserrat-regular";
-    src: url('./src/assets/fonts/montserrat/Montserrat-Regular.ttf');
+  font-family: 'montserrat-regular';
+  src: url('#{$font-dir}/Montserrat-Regular.ttf');
 }
 
 @font-face {
-    font-family: "montserrat-demi";
-    src: url('./src/assets/fonts/montserrat/Montserrat-SemiBold.ttf');
+  font-family: 'montserrat-demi';
+  src: url('#{$font-dir}/Montserrat-SemiBold.ttf');
 }
 
 @font-face {
-    font-family: "montserrat-bold";
-    src: url('./src/assets/fonts/montserrat/Montserrat-Bold.ttf');
+  font-family: 'montserrat-bold';
+  src: url('#{$font-dir}/Montserrat-Bold.ttf');
 }
 
 @font-face {
-    font-family: "montserrat-light";
-    src: url('./src/assets/fonts/montserrat/Montserrat-Light.ttf');
+  font-family: 'montserrat-light';
+  src: url('#{$font-dir}/Montserrat-Light.ttf');
 }

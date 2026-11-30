@@ -1,6 +1,4 @@
-@use "../../styles/partials/_fonts.scss" as *;
-@use "../../styles/partials/_variables.scss" as *;
-@use "../../styles/partials/_mixins.scss" as *;
+@use "../../styles/partials/variables" as *;
 
 .browse {
   display: flex;
@@ -65,6 +63,7 @@
   justify-content: center;
 
   &__content {
+    position: relative;
     background-color: $primary-color;
     padding: 1.25rem;
     border-radius: 5px;
@@ -74,9 +73,18 @@
 
   &__close {
     position: absolute;
-    top: 0.625rem;
-    right: 0.625rem;
-    cursor: pointer;
+    top: 0;
+    right: 0;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    background: none;
+    color: $primary-accent;
+    font-size: 1.25rem;
+
+    &:hover {
+      background: none;
+      color: black;
+    }
   }
 }
 

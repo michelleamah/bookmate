@@ -1,0 +1,12 @@
+{
+  "name": "bookmate",
+  "private": true,
+  "description": "A Tinder-style book recommender built with React and Express.",
+  "scripts": {
+    "setup": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n server,client -c blue,magenta \"npm start --prefix server\" \"npm run dev --prefix client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

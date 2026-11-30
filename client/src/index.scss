@@ -1,6 +1,6 @@
-@use "./styles/partials/_fonts.scss" as *;
-@use "./styles/partials/_variables.scss" as *;
-@use "./styles/partials/_mixins.scss" as *;
+@use "./styles/partials/fonts";
+
+// Global defaults. (Merged from the old index.scss + App.scss — same visual result.)
 
 body {
   margin: 0;
@@ -8,8 +8,18 @@ body {
   font-family: 'montserrat-regular';
 }
 
-h1, h2, p {
+h1,
+h2,
+p {
   margin: 0 0 10px;
+}
+
+h1 {
+  margin-bottom: 20px;
+}
+
+div {
+  text-align: center;
 }
 
 button {
@@ -21,18 +31,17 @@ button {
   border-radius: 5px;
   cursor: pointer;
 
-  &.selected {
-    background-color: #005f5f;
-  }
-
   &:hover {
-    background-color: #005f5f;
+    background-color: #ddd;
+    color: black;
   }
 }
 
 img {
-  max-width: 100px;
   display: block;
+  width: 200px;
+  height: 300px;
+  max-width: 100px;
   margin: 10px 0;
 }
 
@@ -45,8 +54,4 @@ li {
   margin: 10px 0;
   display: flex;
   align-items: center;
-
-  img {
-    margin-right: 10px;
-  }
 }

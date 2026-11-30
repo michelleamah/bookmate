@@ -1,11 +1,18 @@
-@use "../../styles/partials/_fonts.scss" as *;
-@use "../../styles/partials/_variables.scss" as *;
-@use "../../styles/partials/_mixins.scss" as *;
+@use "../../styles/partials/variables" as *;
 
 .bookshelf {
   padding: 1.25rem;
   text-align: center;
   font-family: 'montserrat-demi';
+
+  &__empty {
+    font-family: 'montserrat-regular';
+  }
+
+  &__book-info {
+    color: inherit;
+    text-decoration: none;
+  }
 
   &__books {
     display: flex;

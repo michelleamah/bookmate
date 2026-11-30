@@ -1,6 +1,4 @@
-@use "../../styles/partials/_fonts.scss" as *;
-@use "../../styles/partials/_variables.scss" as *;
-@use "../../styles/partials/_mixins.scss" as *;
+@use "../../styles/partials/variables" as *;
 
 .books {
   max-width: 50rem;
@@ -80,6 +78,10 @@
   -webkit-text-fill-color: transparent;
   border: 1px solid black;
     }
+  }
+
+  &__star {
+    cursor: pointer;
   }
 
   &__review {

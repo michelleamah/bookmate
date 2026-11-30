@@ -1,42 +1,31 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import BookCover from '../../components/BookCover/BookCover.jsx';
+import { getShelf, removeFromShelf } from '../../utils/books.js';
 import './Bookshelf.scss';
-import { useNavigate } from 'react-router-dom';
 
 const Bookshelf = () => {
-  const [books, setBooks] = useState([]);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const storedBooks = JSON.parse(localStorage.getItem('matchedBooks')) || [];
-    setBooks(storedBooks);
-  }, []);
-
-  const handleBookClick = (book) => {
-    navigate('/details', { state: { book } });
-  };
-
-  const handleDeleteBook = (bookId) => {
-    const updatedBooks = books.filter((book) => book.id !== bookId);
-    setBooks(updatedBooks);
-    localStorage.setItem('matchedBooks', JSON.stringify(updatedBooks));
-  };
+  const [books, setBooks] = useState(getShelf);
 
   return (
     <div className="bookshelf">
       <h1 className="bookshelf__title">Bookshelf</h1>
+
+      {books.length === 0 && (
+        <p className="bookshelf__empty">
+          Your shelf is empty. <Link to="/genres">Start matching</Link> to add some books!
+        </p>
+      )}
+
       <div className="bookshelf__books">
         {books.map((book) => (
           <div key={book.id} className="bookshelf__book">
-            <div className="bookshelf__book-info" onClick={() => handleBookClick(book)}>
-              <img
-                src={`https://covers.openlibrary.org/b/id/${book.cover_id}-L.jpg`}
-                alt={book.title}
-                className="bookshelf__book-cover"
-              />
+            <Link className="bookshelf__book-info" to={`/book/${book.id}`}>
+              <BookCover book={book} className="bookshelf__book-cover" />
               <span className="bookshelf__book-title">{book.title}</span>
-            </div>
-            <button className="bookshelf__delete-button" onClick={() => handleDeleteBook(book.id)}>
-              I've read this!
+            </Link>
+            <button className="bookshelf__delete-button" onClick={() => setBooks(removeFromShelf(book.id))}>
+              I&apos;ve read this!
             </button>
           </div>
         ))}
