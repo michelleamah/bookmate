@@ -7,7 +7,7 @@ A Tinder-style book recommender: pick a genre, swipe through books, and save the
 - **Frontend:** React, React Router, Sass, Vite, Lucide icons, Inter + Fraunces fonts
 - **Backend:** Node.js, Express
 - **Accounts:** bcrypt-hashed passwords, signed login cookie (JWT, httpOnly)
-- **Data:** [Open Library API](https://openlibrary.org/developers/api) for books; a JSON file (`server/data/db.json`) for accounts
+- **Data:** [Open Library API](https://openlibrary.org/developers/api) for books; Postgres for accounts in production (a local JSON file in development)
 - **Guests:** shelf is kept in the browser's `localStorage` and moves into your account when you sign up
 
 ## Getting started
@@ -22,6 +22,23 @@ npm run dev     # starts the API (port 3000) and the app (port 5173) together
 ```
 
 Then open http://localhost:5173.
+
+Run the tests (storage, recommendations, taste profile):
+
+```bash
+npm test
+```
+
+## Deploying
+
+BookMate runs as **one web service**: in production the Express server also serves the built React app.
+Accounts are stored in **Postgres** when `DATABASE_URL` is set, otherwise in a local JSON file.
+
+1. **Database:** create a free Postgres database (e.g. [Neon](https://neon.tech) or [Supabase](https://supabase.com)) and copy its connection string. Tables are created automatically on first start.
+2. **App:** on [Render](https://render.com), choose **New → Blueprint** and pick this repo. `render.yaml` sets everything up; paste the connection string as `DATABASE_URL` when asked. `JWT_SECRET` is generated for you.
+3. Render builds with `npm run setup && npm run build` and starts with `npm start`. Health check: `/api/health`.
+
+Any Node host works the same way: set `DATABASE_URL` and `JWT_SECRET`, build, then `npm start`.
 
 ## Features
 
@@ -57,7 +74,8 @@ bookmate/
 │   ├── recommend.js      # topic cleanup + ranking books against a reader's taste
 │   ├── auth.js           # sign up / log in / log out
 │   ├── library.js        # a user's saved shelf + reviews
-│   └── db.js             # tiny JSON-file database (server/data/, git-ignored)
+│   ├── db/               # account storage: Postgres in production, JSON file locally
+│   └── test/             # automated tests (node --test)
 └── client/
     └── src/
         ├── App.jsx                       # routes
@@ -89,7 +107,6 @@ bookmate/
 
 ## Next steps
 
-- Move accounts from the JSON file to a hosted database (e.g. Postgres via Supabase) and deploy
 - Real swipe gestures (drag the card left or right)
 - Recommendations v2: match books by meaning using AI text embeddings, then "readers like you also liked" once there are enough users
-- Automated tests for the server and key pages
+- Browser tests for the key flows (swipe, like, log in)

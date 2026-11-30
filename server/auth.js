@@ -24,18 +24,18 @@ const startSession = (res, user) => {
 };
 
 // Returns the logged-in user from the cookie, or null if it's missing, expired or tampered with.
-const userFromCookie = (req) => {
+const userFromCookie = async (req) => {
   try {
     const { sub } = jwt.verify(req.cookies[COOKIE_NAME], SECRET);
-    return db.findUserById(sub) ?? null;
+    return (await db.findUserById(sub)) ?? null;
   } catch {
     return null;
   }
 };
 
 // Used by every route that needs a login.
-const requireUser = (req, res, next) => {
-  req.user = userFromCookie(req);
+const requireUser = async (req, res, next) => {
+  req.user = await userFromCookie(req);
   if (req.user) return next();
   res.status(401).json({ error: 'Please log in.' });
 };
@@ -55,17 +55,17 @@ router.post('/signup', async (req, res) => {
   if (error) return res.status(400).json({ error });
 
   const { username, password } = req.body;
-  if (db.findUserByName(username)) {
+  if (await db.findUserByName(username)) {
     return res.status(409).json({ error: 'That username is taken.' });
   }
-  const user = db.createUser(username, await bcrypt.hash(password, 10));
+  const user = await db.createUser(username, await bcrypt.hash(password, 10));
   startSession(res, user);
   res.status(201).json({ user: publicUser(user) });
 });
 
 router.post('/login', async (req, res) => {
   const { username, password } = req.body ?? {};
-  const user = typeof username === 'string' && db.findUserByName(username);
+  const user = typeof username === 'string' && (await db.findUserByName(username));
   const ok = user && typeof password === 'string' && (await bcrypt.compare(password, user.passwordHash));
   if (!ok) return res.status(401).json({ error: 'Wrong username or password.' });
 
@@ -79,8 +79,8 @@ router.post('/logout', (req, res) => {
 });
 
 // Not logged in is a normal answer here, not an error.
-router.get('/me', (req, res) => {
-  const user = userFromCookie(req);
+router.get('/me', async (req, res) => {
+  const user = await userFromCookie(req);
   res.json({ user: user ? publicUser(user) : null });
 });
 

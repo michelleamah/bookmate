@@ -1,0 +1,17 @@
+# One-click setup for Render (https://render.com): Dashboard -> New -> Blueprint -> pick this repo.
+# The server serves both the API and the built React app, so it's a single web service.
+services:
+  - type: web
+    name: bookmate
+    runtime: node
+    plan: free
+    buildCommand: npm run setup && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET # signs login cookies; Render generates a random one
+        generateValue: true
+      - key: DATABASE_URL # paste your Postgres connection string (e.g. from Neon or Supabase)
+        sync: false

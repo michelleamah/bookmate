@@ -56,10 +56,21 @@ const toShortDescription = (raw) => {
   return lastSentenceEnd > 80 ? cut.slice(0, lastSentenceEnd + 1) : `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 };
 
-const getJson = async (url) => {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Open Library responded with ${response.status} for ${url}`);
-  return response.json();
+// Open Library asks apps to identify themselves so they can contact heavy users instead of blocking them
+const HEADERS = { 'User-Agent': 'BookMate/1.0 (book recommendation portfolio app)' };
+
+// Open Library occasionally has a hiccup (5xx or a timeout), so try up to twice before giving up.
+const getJson = async (url, attempts = 2) => {
+  try {
+    const response = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(15000) });
+    if (response.status >= 500 && attempts > 1) throw new Error(`Open Library responded with ${response.status}`);
+    if (!response.ok) throw Object.assign(new Error(`Open Library responded with ${response.status} for ${url}`), { final: true });
+    return await response.json();
+  } catch (error) {
+    if (error.final || attempts <= 1) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return getJson(url, attempts - 1);
+  }
 };
 
 // The description lives on each book's own page, not in the genre list.
