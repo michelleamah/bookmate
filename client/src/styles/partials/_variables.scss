@@ -1,17 +1,26 @@
 // BookMate design tokens: change a value here and it updates everywhere.
 
-// Colours
-$brand: #2563eb;
-$brand-light: #3b82f6;
-$accent: #14b8a6;
-$gradient: linear-gradient(135deg, $brand-light 0%, $accent 100%);
-$like: #ec4899;
+// Colours: the actual values live in styles/_themes.scss as CSS variables,
+// so the whole palette can be swapped in one place.
+$brand: var(--brand);
+$brand-light: var(--brand-light);
+$accent: var(--accent);
+$gradient: var(--gradient);
+$like: var(--like);
 
-$text: #0f172a;
-$text-muted: #64748b;
-$border: #e2e8f0;
-$surface: #ffffff;
-$page-bg: #f8fafc;
+$text: var(--text);
+$text-body: var(--text-body);
+$text-muted: var(--text-muted);
+$border: var(--border);
+$surface: var(--surface);
+$page-bg: var(--page-bg);
+
+// Big headings (page titles, book titles, logo)
+@mixin display-heading {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+}
 
 // Shape
 $radius-sm: 8px;
@@ -57,7 +66,7 @@ $tablet: 768px;
   box-shadow: $shadow-sm;
 
   &:hover {
-    box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.6);
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--brand) 60%, transparent);
   }
 }
 

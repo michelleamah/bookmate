@@ -4,7 +4,7 @@ A Tinder-style book recommender: pick a genre, swipe through books, and save the
 
 ## Tech stack
 
-- **Frontend:** React, React Router, Sass, Vite, Lucide icons, Inter font
+- **Frontend:** React, React Router, Sass, Vite, Lucide icons, Inter + Fraunces fonts
 - **Backend:** Node.js, Express
 - **Accounts:** bcrypt-hashed passwords, signed login cookie (JWT, httpOnly)
 - **Data:** [Open Library API](https://openlibrary.org/developers/api) for books; a JSON file (`server/data/db.json`) for accounts
@@ -51,7 +51,8 @@ bookmate/
         ├── context/LibraryContext.jsx    # who's logged in + their shelf, saved to the right place
         ├── utils/api.js                  # every call to the server
         ├── utils/guestStorage.js         # shelf for logged-out visitors
-        ├── styles/partials/_variables.scss  # colours, spacing, shadows, button styles
+        ├── styles/_themes.scss            # the colour palette (berry + cream)
+        ├── styles/partials/_variables.scss  # spacing, shadows, button styles
         ├── components/                   # Header, Footer, BookCover
         └── pages/                        # Home, GenreSelection, BookSwiper, Bookshelf, BookDetails, Login
 ```

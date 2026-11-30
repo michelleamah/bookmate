@@ -75,7 +75,7 @@
 
   &__title {
     font-size: 1.5rem;
-    font-weight: 800;
+    @include display-heading;
   }
 
   &__author {
@@ -85,7 +85,7 @@
 
   &__description {
     margin-top: 0.75rem;
-    color: #334155;
+    color: $text-body;
     font-size: 0.9375rem;
     line-height: 1.6;
   }

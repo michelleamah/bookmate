@@ -26,8 +26,7 @@
 
   &__title {
     font-size: clamp(2.75rem, 8vw, 4rem);
-    font-weight: 800;
-    letter-spacing: -0.04em;
+    @include display-heading;
   }
 
   &__description {
