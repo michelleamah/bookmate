@@ -1,119 +1,238 @@
 @use "../../styles/partials/variables" as *;
 
 .browse {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100vh;
-  text-align: center;
-  background: $background;
-  color: $primary-color;
+  gap: 1.5rem;
+  padding: 2.5rem 1.25rem 3rem;
+  background: $gradient;
 
-  &__discover {
-    font-family: 'montserrat-demi';
+  &__progress {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
   }
 
-  &__container {
-    margin-bottom: 1rem;
+  &__dots {
+    display: flex;
+    gap: 0.375rem;
+    margin-top: -0.75rem;
   }
 
-  &__image {
-    max-width: 15.625rem;
-    max-height: 21.875rem; 
-    object-fit: contain;
-    border-radius: 5px;
-    display: block;
-    margin: 0 auto; 
+  &__dot {
+    width: 1.75rem;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.35);
+    transition: background-color 0.2s;
+
+    &--done {
+      background: white;
+    }
+  }
+
+  // The book card
+  &__card {
+    width: 100%;
+    max-width: 22rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    border-radius: $radius-lg;
+    background: $surface;
+    box-shadow: $shadow, 0 10px 0 -5px rgba(255, 255, 255, 0.55), 0 20px 0 -10px rgba(255, 255, 255, 0.3);
+    animation: card-in 0.3s ease;
+
+    @include tablet {
+      max-width: 44rem;
+      flex-direction: row;
+      padding: 1.5rem;
+    }
+  }
+
+  &__cover {
+    width: 11rem;
+    flex-shrink: 0;
+    margin: 0 auto;
+
+    @include tablet {
+      width: 13rem;
+      margin: 0;
+    }
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
   }
 
   &__title {
-    margin-top: 10px;
     font-size: 1.5rem;
+    font-weight: 800;
   }
 
   &__author {
-    margin-top: 5px;
-    font-size: 1rem;
+    color: $text-muted;
+    font-weight: 500;
   }
 
-  &__button {
-    padding: 0.625rem 1.25rem;
-    font-size: 0.8rem;
-    background-color: $primary-color; 
-    border-radius: 1.5rem;
+  &__description {
+    margin-top: 0.75rem;
+    color: #334155;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  // Skip / like buttons
+  &__actions {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  &__action {
+    display: grid;
+    place-items: center;
+    width: 4.25rem;
+    height: 4.25rem;
+    border: none;
+    border-radius: 50%;
+    background: $surface;
+    font-size: 1.5rem;
     cursor: pointer;
+    box-shadow: $shadow;
+    transition: transform 0.15s ease;
 
     &:hover {
-      background-color: $secondary-color; 
-      color: $secondary-accent;
+      transform: scale(1.08);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &--skip {
+      color: $text-muted;
+    }
+
+    &--like {
+      color: $like;
+    }
   }
-}
+
+  // Loading / error / end of round
+  &__status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    color: white;
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  &__status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  &__spinner {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  &__primary {
+    @include button-primary;
+  }
+
+  &__secondary {
+    @include button-secondary;
+  }
 }
 
 .modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5); 
+  inset: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.55);
+  animation: fade-in 0.2s ease;
 
   &__content {
-    position: relative;
-    background-color: $primary-color;
-    padding: 1.25rem;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
-    color: $primary-accent;
+    width: 100%;
+    max-width: 22rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2rem 1.5rem 1.5rem;
+    border-radius: $radius-lg;
+    background: $surface;
+    box-shadow: $shadow;
+    text-align: center;
+    animation: card-in 0.25s ease;
   }
 
-  &__close {
-    position: absolute;
-    top: 0;
-    right: 0;
-    margin: 0;
-    padding: 0.25rem 0.5rem;
-    background: none;
-    color: $primary-accent;
-    font-size: 1.25rem;
+  &__cover {
+    width: 6rem;
+  }
 
-    &:hover {
-      background: none;
-      color: black;
-    }
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, $like 12%, white);
+    color: $like;
+    font-weight: 700;
+  }
+
+  &__text {
+    color: $text-muted;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
   }
 }
 
-.bookswiper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
-  text-align: center;
-  background: $background;
-  color: $primary-color;
-  &__button {
-    color: $primary-color;
-    border: 2px solid $primary-color;
-    padding: 0.9375rem 1.875rem;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 1rem;
-    margin: 0.25rem 2px;
-    cursor: pointer;
-    border-radius: 0.5rem;
-    transition: background-color 0.3s ease;
-    font-family: 'montserrat-regular';
-    background-color: rgba(255, 255, 255, 0.2); 
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
 
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.4); 
-    }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }

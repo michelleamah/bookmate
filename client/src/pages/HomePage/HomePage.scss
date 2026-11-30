@@ -1,52 +1,87 @@
 @use "../../styles/partials/variables" as *;
 
 .home {
+  flex: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 2rem;
-  height: 100vh;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('../../assets/images/books.jpg');
-  background-size: cover; 
-  background-position: center;
-  background-repeat: no-repeat;
+  padding: 4rem 1.25rem;
+  background:
+    linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.7)),
+    url('../../assets/images/books.jpg') center / cover no-repeat;
+  color: white;
+  text-align: center;
+
+  &__content {
+    max-width: 48rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__logo {
+    width: 5.5rem;
+    margin-bottom: 0.5rem;
+  }
 
   &__title {
-      font-size: 2.5rem;
-      margin-bottom: 1.25rem;
-      font-family: 'montserrat-bold';
-      color: $primary-color;
+    font-size: clamp(2.75rem, 8vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
   }
-  &__logo {
-    width: 100%;
-    height: auto;
-}
 
   &__description {
-      font-size: 1.2rem;
-      margin-bottom: 2rem;
-      color: $primary-color;
-      font-family: 'montserrat-light';
-
+    margin-top: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 500;
   }
 
-  &__button {
-    display: inline-block;
-    text-decoration: none;
-    border-radius: 1.5rem;
-    padding: 0.625rem 1.25rem;
-    font-size: 1.2rem;
-    background: $background; 
-    color: $primary-color;
-    border-radius: 1.5rem;
-    cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
-    font-family: 'montserrat-demi';
 
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.2); 
-      color: $primary-color;
+  &__button {
+    @include button-primary;
+    margin-top: 2rem;
+    padding: 0.9rem 2rem;
+    font-size: 1.0625rem;
+  }
+
+  &__steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    width: 100%;
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    @include tablet {
+      grid-template-columns: repeat(3, 1fr);
     }
+  }
+
+  &__step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 1.25rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: $radius;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    font-size: 0.875rem;
+
+    span:last-child {
+      color: rgba(255, 255, 255, 0.75);
+    }
+  }
+
+  &__step-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 12px;
+    background: $gradient;
   }
 }

@@ -1,51 +1,54 @@
 @use "../../styles/partials/variables" as *;
 
 .genre {
-    text-align: center;
-    padding: 1.25rem;
-    padding-top: 3rem;
+  text-align: center;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+
+    @include tablet {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__card {
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 100vh; 
-    background: $background;
-    color: $primary-color;
-    font-family: 'montserrat-demi';
+    gap: 0.75rem;
+    padding: 1.75rem 1rem;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface;
+    color: $text;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: $shadow-sm;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 
-    &__title {
-      padding-bottom: 2rem;
-    }
+    &:hover {
+      transform: translateY(-3px);
+      border-color: var(--genre-color);
+      box-shadow: $shadow;
 
-    &__list {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.625rem;
-      max-height: 70vh; 
-      padding-right: 10px; 
-    }
-
-    &__button {
-      width: 15rem;
-      color: $primary-color;
-      border: 2px solid $primary-color;
-      padding: 0.9375rem 1.875rem;
-      text-align: center;
-      text-decoration: none;
-      display: inline-block;
-      font-size: 1rem;
-      margin: 0.25rem 2px;
-      cursor: pointer;
-      border-radius: 0.5rem;
-      transition: background-color 0.3s ease;
-      font-family: 'montserrat-regular';
-      background-color: rgba(255, 255, 255, 0.2); 
-  
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.4); 
+      .genre__icon {
+        background: var(--genre-color);
+        color: white;
       }
     }
   }
 
-
-  
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 16px;
+    // a light tint of the genre colour
+    background: color-mix(in srgb, var(--genre-color) 12%, white);
+    color: var(--genre-color);
+    transition: background-color 0.15s, color 0.15s;
+  }
+}

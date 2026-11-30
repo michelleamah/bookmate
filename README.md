@@ -1,13 +1,14 @@
 # BookMate
 
-A Tinder-style book recommender: pick a genre, swipe through books, and save the ones you like to a virtual bookshelf where you can rate and comment on them.
+A Tinder-style book recommender: pick a genre, swipe through books, and save the ones you like to a virtual bookshelf where you can rate and comment on them. Create an account to keep your shelf on any device.
 
 ## Tech stack
 
-- **Frontend:** React, React Router, Sass, Vite
+- **Frontend:** React, React Router, Sass, Vite, Lucide icons, Inter font
 - **Backend:** Node.js, Express
-- **Data:** [Open Library Subjects API](https://openlibrary.org/developers/api)
-- **Storage:** Browser `localStorage` (no account or database needed)
+- **Accounts:** bcrypt-hashed passwords, signed login cookie (JWT, httpOnly)
+- **Data:** [Open Library API](https://openlibrary.org/developers/api) for books; a JSON file (`server/data/db.json`) for accounts
+- **Guests:** shelf is kept in the browser's `localStorage` and moves into your account when you sign up
 
 ## Getting started
 
@@ -28,9 +29,10 @@ Then open http://localhost:5173.
 | --- | --- |
 | **Home** | Landing page with a "Start Matching" button. |
 | **Genre selection** | Choose from 8 genres (Fiction, Non-Fiction, Sci-Fi, Fantasy, Mystery, Romance, Thriller, Horror). |
-| **Book swiper** | Shows 5 random books from that genre. ✔️ saves a book to your shelf with an "It's a match!" pop-up; ❌ skips it. |
-| **Bookshelf** | All your liked books. Click one to open it, or "I've read this!" to remove it. |
-| **Book details** | Give a book a 1–5 star rating and leave comments. These are saved, so they're still there when you come back. |
+| **Book swiper** | Shows 5 random books from that genre, each with a cover and short description. ♥ saves it to your shelf with an "It's a match!" pop-up; ✕ skips it. Each round digs to a random spot in the genre, so you see different books every time. |
+| **Bookshelf** | All your liked books. Click one to open it, or "I've read this" to remove it. |
+| **Book details** | Description, a 1–5 star rating and your comments. |
+| **Log in / sign up** | Username + password. Logged in, your shelf and reviews are saved to your account. |
 
 ## Project structure
 
@@ -38,22 +40,30 @@ Then open http://localhost:5173.
 bookmate/
 ├── package.json          # one-command setup + dev scripts
 ├── server/
-│   └── server.js         # GET /api/books?genre=fantasy → 5 random books
+│   ├── server.js         # wires the routes together
+│   ├── books.js          # Open Library: random books + descriptions
+│   ├── auth.js           # sign up / log in / log out
+│   ├── library.js        # a user's saved shelf + reviews
+│   └── db.js             # tiny JSON-file database (server/data/, git-ignored)
 └── client/
     └── src/
-        ├── App.jsx                 # routes
-        ├── utils/books.js          # API call, bookshelf + review storage
-        ├── components/             # Header, Footer, BookCover
-        └── pages/                  # Home, GenreSelection, BookSwiper, Bookshelf, BookDetails
+        ├── App.jsx                       # routes
+        ├── context/LibraryContext.jsx    # who's logged in + their shelf, saved to the right place
+        ├── utils/api.js                  # every call to the server
+        ├── utils/guestStorage.js         # shelf for logged-out visitors
+        ├── styles/partials/_variables.scss  # colours, spacing, shadows, button styles
+        ├── components/                   # Header, Footer, BookCover
+        └── pages/                        # Home, GenreSelection, BookSwiper, Bookshelf, BookDetails, Login
 ```
 
 ## API
 
-`GET /api/books?genre=<subject>` returns 5 random books (with covers) from an Open Library subject:
-
-```json
-[{ "id": "OL27448W", "title": "The Lord of the Rings", "author": "J.R.R. Tolkien", "coverId": 14625765 }]
-```
+| Endpoint | What it does |
+| --- | --- |
+| `GET /api/books?genre=fantasy` | 5 random books with covers and short descriptions |
+| `POST /api/auth/signup` · `/login` · `/logout` | `{ username, password }`; sets or clears the login cookie |
+| `GET /api/auth/me` | The logged-in user, or `null` |
+| `GET` / `PUT /api/library` | The logged-in user's `{ shelf, reviews }` |
 
 ## Lessons learned
 
@@ -64,7 +74,7 @@ bookmate/
 
 ## Next steps
 
-- Real swipe gestures and card animations
-- User accounts so your shelf follows you across devices
-- More book info (descriptions, page counts, links to borrow)
-- Let users pick several genres at once
+- Move accounts from the JSON file to a hosted database (e.g. Postgres via Supabase) and deploy
+- Real swipe gestures (drag the card left or right)
+- Smarter recommendations based on what you've liked
+- Automated tests for the server and key pages

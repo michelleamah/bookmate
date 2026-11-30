@@ -1,35 +1,51 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check, CloudOff, Compass } from 'lucide-react';
 import BookCover from '../../components/BookCover/BookCover.jsx';
-import { getShelf, removeFromShelf } from '../../utils/books.js';
+import { useLibrary } from '../../context/LibraryContext.jsx';
 import './Bookshelf.scss';
 
 const Bookshelf = () => {
-  const [books, setBooks] = useState(getShelf);
+  const { shelf, removeFromShelf, user, ready } = useLibrary();
 
   return (
-    <div className="bookshelf">
-      <h1 className="bookshelf__title">Bookshelf</h1>
+    <div className="page bookshelf">
+      <h1 className="page-title">Your bookshelf</h1>
+      <p className="page-subtitle">
+        {shelf.length === 0
+          ? 'Nothing here yet.'
+          : `${shelf.length} book${shelf.length === 1 ? '' : 's'} you want to read`}
+      </p>
 
-      {books.length === 0 && (
-        <p className="bookshelf__empty">
-          Your shelf is empty. <Link to="/genres">Start matching</Link> to add some books!
-        </p>
+      {ready && !user && shelf.length > 0 && (
+        <div className="bookshelf__notice">
+          <CloudOff size={18} />
+          <span>Your shelf is only saved on this device.</span>
+          <Link to="/login" state={{ from: '/bookshelf' }}>Log in to keep it everywhere</Link>
+        </div>
       )}
 
-      <div className="bookshelf__books">
-        {books.map((book) => (
-          <div key={book.id} className="bookshelf__book">
-            <Link className="bookshelf__book-info" to={`/book/${book.id}`}>
-              <BookCover book={book} className="bookshelf__book-cover" />
-              <span className="bookshelf__book-title">{book.title}</span>
-            </Link>
-            <button className="bookshelf__delete-button" onClick={() => setBooks(removeFromShelf(book.id))}>
-              I&apos;ve read this!
-            </button>
-          </div>
-        ))}
-      </div>
+      {shelf.length === 0 ? (
+        <div className="bookshelf__empty">
+          <Compass size={32} strokeWidth={1.5} />
+          <p>Books you match with will show up here.</p>
+          <Link to="/genres" className="bookshelf__cta">Start matching</Link>
+        </div>
+      ) : (
+        <div className="bookshelf__grid">
+          {shelf.map((book) => (
+            <div key={book.id} className="bookshelf__book">
+              <Link className="bookshelf__link" to={`/book/${book.id}`}>
+                <BookCover book={book} className="bookshelf__cover" size="M" />
+                <span className="bookshelf__title">{book.title}</span>
+                <span className="bookshelf__author">{book.author}</span>
+              </Link>
+              <button className="bookshelf__remove" onClick={() => removeFromShelf(book.id)}>
+                <Check size={14} /> I&apos;ve read this
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

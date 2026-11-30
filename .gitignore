@@ -19,3 +19,6 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .Rhistory
+
+# Server data (user accounts, login secret)
+server/data
