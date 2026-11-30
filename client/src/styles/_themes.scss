@@ -1,0 +1,22 @@
+// BookMate's colour palette: berry + cream (romantic and bookish).
+// Every colour in the app comes from these variables, so a rebrand is a one-file change.
+
+:root {
+  --brand: #9f1239;
+  --brand-light: #be123c;
+  --accent: #7e22ce;
+  --gradient: linear-gradient(135deg, #be123c 0%, #86198f 100%);
+  --like: #e11d48;
+
+  --text: #2a1520;
+  --text-body: #4a3540;
+  --text-muted: #85707b;
+  --border: #eee2dc;
+  --surface: #fffdfb;
+  --page-bg: #fbf6f1;
+
+  // Headings and book titles use a serif; everything else uses Inter
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --display-weight: 650;
+  --display-tracking: -0.01em;
+}

@@ -1,21 +1,16 @@
-@use "../../styles/partials/_fonts.scss" as *;
-@use "../../styles/partials/_variables.scss" as *;
-@use "../../styles/partials/_mixins.scss" as *;
+@use "../../styles/partials/variables" as *;
 
 .footer {
-    background-color: $primary-color;
-    padding: 1.2rem;
-    text-align: center;
-    bottom: 0;
-    width: 100%;  
+  padding: 1.5rem 1.25rem;
+  border-top: 1px solid $border;
+  background: $surface;
+  color: $text-muted;
+  font-size: 0.875rem;
+  text-align: center;
+}
 
-    &__author, &__rights {
-      margin: 0;
-      font-size: 0.875rem;
-      color: $primary-color;
-      background: -webkit-linear-gradient(135deg, #007bff, #00ffcc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-  }
-  
+.footer__heart {
+  display: inline;
+  vertical-align: -2px;
+  color: $like;
+}

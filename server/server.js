@@ -1,35 +1,45 @@
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
-const axios = require('axios');
-const cors = require('cors');
+const cookieParser = require('cookie-parser');
+const db = require('./db');
+const { booksRouter } = require('./books');
+const { authRouter } = require('./auth');
+const { libraryRouter } = require('./library');
+
+const PORT = process.env.PORT || 3000;
+const CLIENT_BUILD = path.join(__dirname, '..', 'client', 'dist');
+
 const app = express();
-const port = 3000;
+app.set('trust proxy', 1); // hosting platforms sit behind a proxy; needed for secure cookies
+app.use(express.json({ limit: '200kb' }));
+app.use(cookieParser());
 
-app.use(cors());
-app.use(express.json());
+app.use('/api/books', booksRouter); // GET /api/books?genre=fantasy
+app.use('/api/auth', authRouter); // POST /signup, /login, /logout · GET /me
+app.use('/api/library', libraryRouter); // GET / PUT the logged-in user's shelf, reviews and taste
+app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
-app.get('/books', async (req, res) => {
-  const { genres } = req.query;
-  const genre = genres.toLowerCase().replace(' ', '_');
+// In production the server also serves the built React app (one service to deploy).
+// Any non-API path gets index.html so React Router can handle it (e.g. /bookshelf on refresh).
+if (fs.existsSync(CLIENT_BUILD)) {
+  app.use(express.static(CLIENT_BUILD, { maxAge: '1h', index: false }));
+  app.get('/{*path}', (req, res) => res.sendFile(path.join(CLIENT_BUILD, 'index.html')));
+}
 
-  try {
-    const response = await axios.get(`https://openlibrary.org/subjects/${genre}.json`);
-    const books = response.data.works.map(item => ({
-      id: item.key,
-      title: item.title,
-      author: item.authors?.[0].name || 'Unknown',
-      cover_id: item.cover_id || '',
-      description: item.first_sentence?.[0] || 'No description available'
-    }));
-
-    const randomBooks = books.sort(() => 0.5 - Math.random()).slice(0, 5);
-    res.json(randomBooks);
-  } catch (error) {
-    console.error('Error fetching books:', error);
-    res.status(500).send('Error fetching books');
-  }
+// Anything that throws ends up here instead of crashing the server
+app.use((error, req, res, next) => {
+  console.error(error);
+  if (res.headersSent) return next(error);
+  res.status(500).json({ error: 'Something went wrong on our side. Please try again.' });
 });
 
-
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
-});
+db.connect()
+  .then(() => {
+    app.listen(PORT, () => console.log(`BookMate server running on http://localhost:${PORT}`));
+  })
+  .catch((error) => {
+    console.error('Could not connect to the database:', error.message);
+    process.exit(1);
+  });

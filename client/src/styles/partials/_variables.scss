@@ -1,10 +1,82 @@
-$primary-color: #FFFFFF; 
-$primary-accent: #007bff;
-$background: linear-gradient(135deg, #007bff, #00ffcc);
+// BookMate design tokens: change a value here and it updates everywhere.
 
-$secondary-color: #E1E1E1;
-$secondary-accent: #00ffcc;
+// Colours: the actual values live in styles/_themes.scss as CSS variables,
+// so the whole palette can be swapped in one place.
+$brand: var(--brand);
+$brand-light: var(--brand-light);
+$accent: var(--accent);
+$gradient: var(--gradient);
+$like: var(--like);
 
+$text: var(--text);
+$text-body: var(--text-body);
+$text-muted: var(--text-muted);
+$border: var(--border);
+$surface: var(--surface);
+$page-bg: var(--page-bg);
 
-$tablet-breakpoint: 768px;
-$desktop-breakpoint: 1280px;
+// Big headings (page titles, book titles, logo)
+@mixin display-heading {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+}
+
+// Shape
+$radius-sm: 8px;
+$radius: 14px;
+$radius-lg: 20px;
+$radius-button: 10px;
+$shadow-sm: 0 1px 2px rgba(42, 21, 32, 0.06), 0 1px 3px rgba(42, 21, 32, 0.08);
+$shadow: 0 12px 30px -12px rgba(42, 21, 32, 0.3);
+
+// Layout
+$content-width: 64rem;
+$tablet: 768px;
+
+@mixin tablet {
+  @media (min-width: $tablet) {
+    @content;
+  }
+}
+
+// Shared button looks
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: $radius-button;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@mixin button-primary {
+  @include button-base;
+  background: $brand;
+  color: white;
+
+  &:hover {
+    background: $brand-light;
+  }
+}
+
+@mixin button-secondary {
+  @include button-base;
+  background: $surface;
+  color: $text;
+  border: 1px solid $border;
+
+  &:hover {
+    background: $page-bg;
+  }
+}

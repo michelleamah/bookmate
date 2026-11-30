@@ -1,0 +1,117 @@
+@use "../../styles/partials/variables" as *;
+
+.login {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.25rem;
+  background:
+    radial-gradient(circle at 20% 20%, color-mix(in srgb, $brand-light 18%, transparent), transparent 45%),
+    radial-gradient(circle at 80% 80%, color-mix(in srgb, $accent 18%, transparent), transparent 45%),
+    $page-bg;
+
+  &__card {
+    width: 100%;
+    max-width: 24rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 2rem;
+    border: 1px solid $border;
+    border-radius: $radius-lg;
+    background: $surface;
+    box-shadow: $shadow;
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 14px;
+    background: $brand;
+    color: white;
+  }
+
+  &__title {
+    font-size: 1.5rem;
+    @include display-heading;
+  }
+
+  &__subtitle {
+    margin-top: -0.5rem;
+    color: $text-muted;
+    font-size: 0.9375rem;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    input {
+      padding: 0.7rem 0.875rem;
+      border: 1px solid $border;
+      border-radius: $radius-sm;
+      font-weight: 400;
+
+      &:focus {
+        outline: 2px solid $brand-light;
+        outline-offset: -1px;
+      }
+    }
+  }
+
+  &__hint {
+    color: $text-muted;
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  &__error {
+    padding: 0.625rem 0.875rem;
+    border-radius: $radius-sm;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.875rem;
+  }
+
+  &__submit {
+    @include button-primary;
+    width: 100%;
+    margin-top: 0.25rem;
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+  }
+
+  &__spinner {
+    animation: login-spin 0.8s linear infinite;
+  }
+
+  &__switch {
+    color: $text-muted;
+    font-size: 0.875rem;
+    text-align: center;
+
+    button {
+      padding: 0;
+      border: none;
+      background: none;
+      color: $brand;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  }
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
