@@ -28,8 +28,8 @@ Then open http://localhost:5173.
 | Page | What it does |
 | --- | --- |
 | **Home** | Landing page with a "Start Matching" button. |
-| **Genre selection** | Choose from 8 genres (Fiction, Non-Fiction, Sci-Fi, Fantasy, Mystery, Romance, Thriller, Horror). |
-| **Book swiper** | Shows 5 random books from that genre, each with a cover and short description. ♥ saves it to your shelf with an "It's a match!" pop-up; ✕ skips it. Each round digs to a random spot in the genre, so you see different books every time. |
+| **Genre selection** | Choose from 8 genres and the language you read in (English by default; Spanish, French, German or any). |
+| **Book swiper** | Rounds of 10 books, each with a cover and short description. ♥ saves it with a stamped library-card "match"; ✕ skips it. "Meet 10 more" starts a new round instantly (it loads in the background), never repeating books you've seen or saved. |
 | **Bookshelf** | All your liked books. Click one to open it, or "I've read this" to remove it. |
 | **Book details** | Description, a 1–5 star rating and your comments. |
 | **Log in / sign up** | Username + password. Logged in, your shelf and reviews are saved to your account. |
@@ -61,7 +61,7 @@ bookmate/
 
 | Endpoint | What it does |
 | --- | --- |
-| `GET /api/books?genre=fantasy` | 5 random books with covers and short descriptions |
+| `GET /api/books?genre=fantasy&language=en&count=10` | Up to 10 random books with covers and short descriptions, in that language |
 | `POST /api/auth/signup` · `/login` · `/logout` | `{ username, password }`; sets or clears the login cookie |
 | `GET /api/auth/me` | The logged-in user, or `null` |
 | `GET` / `PUT /api/library` | The logged-in user's `{ shelf, reviews }` |

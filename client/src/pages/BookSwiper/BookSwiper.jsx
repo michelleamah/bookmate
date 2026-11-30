@@ -1,40 +1,83 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Heart, X } from 'lucide-react';
 import BookCover from '../../components/BookCover/BookCover.jsx';
 import { useLibrary } from '../../context/LibraryContext.jsx';
-import { fetchBooks } from '../../utils/api.js';
+import { fetchBooks, coverUrl } from '../../utils/api.js';
+import { getLanguage } from '../../utils/preferences.js';
 import './BookSwiper.scss';
+
+const ROUND_SIZE = 10;
+const PREFETCH_AT = ROUND_SIZE - 4; // start loading the next round when this many books are left
 
 const TODAY = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 const BookSwiper = () => {
   const navigate = useNavigate();
-  const { addToShelf, user } = useLibrary();
-  const { genre, label } = useLocation().state || {};
+  const { addToShelf, isOnShelf, user } = useLibrary();
+  const { genre, label, language = getLanguage() } = useLocation().state || {};
   const [books, setBooks] = useState([]);
   const [index, setIndex] = useState(0);
   const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
   const [showMatch, setShowMatch] = useState(false);
+  const [likedThisRound, setLikedThisRound] = useState(0);
 
+  const seen = useRef(new Set()); // books already shown this visit, so rounds don't repeat
+  const nextRound = useRef(null); // the next round, loading in the background
+  const isOnShelfRef = useRef(isOnShelf);
+  isOnShelfRef.current = isOnShelf;
+
+  // One round = up to 10 books you haven't seen yet and haven't already saved
+  const loadRound = useCallback(
+    () =>
+      fetchBooks(genre, language, ROUND_SIZE).then((data) =>
+        data.filter((b) => !seen.current.has(b.id) && !isOnShelfRef.current(b.id)),
+      ),
+    [genre, language],
+  );
+
+  const startRound = (roundBooks) => {
+    setBooks(roundBooks);
+    setIndex(0);
+    setLikedThisRound(0);
+    setStatus('ready');
+  };
+
+  // First round
   useEffect(() => {
     if (!genre) {
       navigate('/genres');
       return;
     }
-    fetchBooks(genre)
-      .then((data) => {
-        setBooks(data);
-        setStatus('ready');
-      })
-      .catch(() => setStatus('error'));
-  }, [genre, navigate]);
+    // If this effect is cleaned up (you leave the page, or React re-runs it in development),
+    // ignore the late answer so it can't replace books you're already swiping through.
+    let ignore = false;
+    loadRound()
+      .then((roundBooks) => !ignore && startRound(roundBooks))
+      .catch(() => !ignore && setStatus('error'));
+    return () => {
+      ignore = true;
+    };
+  }, [genre, navigate, loadRound]);
 
   const book = books[index];
+
+  // Remember what's been shown; preload the next cover; start fetching the next round early
+  useEffect(() => {
+    if (book) seen.current.add(book.id);
+    const next = books[index + 1];
+    if (next?.coverId) new Image().src = coverUrl(next.coverId);
+    if (books.length && index >= PREFETCH_AT && !nextRound.current) {
+      nextRound.current = loadRound();
+      nextRound.current.catch(() => (nextRound.current = null));
+    }
+  }, [book, books, index, loadRound]);
+
   const nextBook = () => setIndex((i) => i + 1);
 
   const handleLike = () => {
     addToShelf(book);
+    setLikedThisRound((n) => n + 1);
     setShowMatch(true);
   };
 
@@ -43,22 +86,56 @@ const BookSwiper = () => {
     nextBook();
   };
 
-  if (status !== 'ready' || !book) {
-    const message = {
-      loading: 'Lining up your dates…',
-      error: "Couldn't load books. Is the server running?",
-    }[status] ?? "That's everyone for this round.";
+  const handleMoreBooks = async () => {
+    setStatus('loading');
+    try {
+      const roundBooks = await (nextRound.current ?? loadRound());
+      nextRound.current = null;
+      startRound(roundBooks);
+    } catch {
+      nextRound.current = null;
+      setStatus('error');
+    }
+  };
 
+  if (status === 'loading' || status === 'error') {
     return (
       <div className="browse">
         <div className="browse__status">
           {status === 'loading' && <div className="browse__spinner" />}
-          <p>{message}</p>
-          {status !== 'loading' && (
+          <p>{status === 'loading' ? 'Lining up your dates…' : "Couldn't load books. Is the server running?"}</p>
+          {status === 'error' && (
             <div className="browse__status-actions">
+              <button className="browse__secondary" onClick={handleMoreBooks}>Try again</button>
               <Link to="/genres" className="browse__secondary">Try another genre</Link>
-              <Link to="/bookshelf" className="browse__primary">See your TBR pile</Link>
             </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // End of a round
+  if (!book) {
+    return (
+      <div className="browse">
+        <div className="browse__status">
+          <p>
+            That&apos;s everyone for this round.
+            <span className="browse__round-summary">
+              {likedThisRound === 0
+                ? 'No sparks this time.'
+                : `You matched with ${likedThisRound} book${likedThisRound === 1 ? '' : 's'}.`}
+            </span>
+          </p>
+          <div className="browse__status-actions">
+            <button className="browse__primary" onClick={handleMoreBooks}>Meet {ROUND_SIZE} more</button>
+            <Link to="/bookshelf" className="browse__secondary">See your TBR pile</Link>
+          </div>
+          {!user && likedThisRound > 0 && (
+            <Link to="/login" state={{ from: '/bookshelf' }} className="browse__login-nudge">
+              Log in so your matches don&apos;t get lost
+            </Link>
           )}
         </div>
       </div>

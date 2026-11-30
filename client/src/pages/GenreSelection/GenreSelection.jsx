@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, BookOpen, Ghost, Heart, Landmark, Rocket, Search, WandSparkles, Zap } from 'lucide-react';
+import { Languages, ArrowUpRight, BookOpen, Ghost, Heart, Landmark, Rocket, Search, WandSparkles, Zap } from 'lucide-react';
+import { LANGUAGES, getLanguage, setLanguage } from '../../utils/preferences.js';
 import './GenreSelection.scss';
 
 // `subject` is the Open Library subject the server looks up; `color` is the genre's accent.
@@ -16,18 +18,37 @@ const GENRES = [
 
 const GenreSelection = () => {
   const navigate = useNavigate();
+  const [language, setLanguageState] = useState(getLanguage);
+
+  const changeLanguage = (event) => {
+    setLanguage(event.target.value);
+    setLanguageState(event.target.value);
+  };
 
   return (
     <div className="page genre">
-      <h1 className="page-title">Who&apos;s your type?</h1>
-      <p className="page-subtitle">Pick a genre and we&apos;ll line up five books for you to meet.</p>
+      <div className="genre__heading">
+        <div>
+          <h1 className="page-title">Who&apos;s your type?</h1>
+          <p className="page-subtitle">Pick a genre and we&apos;ll line up ten books for you to meet.</p>
+        </div>
+        <label className="genre__language">
+          <Languages size={16} />
+          <span>Books in</span>
+          <select value={language} onChange={changeLanguage}>
+            {LANGUAGES.map(({ code, label }) => (
+              <option key={code} value={code}>{label}</option>
+            ))}
+          </select>
+        </label>
+      </div>
       <div className="genre__grid">
         {GENRES.map(({ icon: Icon, label, blurb, subject, color }) => (
           <button
             key={subject}
             className="genre__card"
             style={{ '--genre-color': color }}
-            onClick={() => navigate('/browse', { state: { genre: subject, label } })}
+            onClick={() => navigate('/browse', { state: { genre: subject, label, language } })}
           >
             <span className="genre__top">
               <Icon size={20} strokeWidth={1.75} className="genre__icon" />

@@ -12,7 +12,8 @@ const request = async (path, { method = 'GET', body } = {}) => {
 };
 
 // Books
-export const fetchBooks = (genre) => request(`/books?genre=${encodeURIComponent(genre)}`);
+export const fetchBooks = (genre, language, count) =>
+  request(`/books?${new URLSearchParams({ genre, language, count })}`);
 export const fetchDescription = (id) =>
   request(`/books/${encodeURIComponent(id)}/description`)
     .then((data) => data.description)

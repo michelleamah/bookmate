@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '../utils/api.js';
 import { loadGuestLibrary, saveGuestLibrary, clearGuestLibrary } from '../utils/guestStorage.js';
 
@@ -49,18 +49,20 @@ export const LibraryProvider = ({ children }) => {
     });
   }, [loadAccountLibrary]);
 
-  // Every change gets saved to the right place.
-  const update = useCallback(
-    (change) => {
-      setLibrary((current) => {
-        const next = change(current);
-        if (user) api.saveLibrary(next).catch((error) => console.error('Could not save library:', error));
-        else saveGuestLibrary(next);
-        return next;
-      });
-    },
-    [user],
-  );
+  // Every change the user makes is saved to the right place (account or this browser).
+  const needsSave = useRef(false);
+
+  const update = useCallback((change) => {
+    needsSave.current = true;
+    setLibrary(change);
+  }, []);
+
+  useEffect(() => {
+    if (!needsSave.current) return;
+    needsSave.current = false;
+    if (user) api.saveLibrary(library).catch((error) => console.error('Could not save library:', error));
+    else saveGuestLibrary(library);
+  }, [library, user]);
 
   const value = useMemo(() => {
     const signIn = async (signInFn, username, password) => {
