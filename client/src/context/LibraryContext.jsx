@@ -87,8 +87,10 @@ export const LibraryProvider = ({ children }) => {
       shelf: library.shelf,
       reviews: library.reviews,
       taste: library.taste,
+      finished: library.finished, // books read, oldest first; each has finishedAt
 
-      findBook: (id) => library.shelf.find((book) => book.id === id),
+      // A book on the TBR pile, or one already finished (then it has finishedAt)
+      findBook: (id) => library.shelf.find((book) => book.id === id) ?? library.finished.find((book) => book.id === id),
       isOnShelf: (id) => library.shelf.some((book) => book.id === id),
 
       // Has this reader already dealt with this book (saved, finished or passed on)?
@@ -106,12 +108,9 @@ export const LibraryProvider = ({ children }) => {
         update((lib) => {
           const book = lib.shelf.find((b) => b.id === id);
           if (!book) return lib;
-          const { title, author, coverId, topics } = book;
-          return {
-            ...lib,
-            shelf: lib.shelf.filter((b) => b.id !== id),
-            finished: [...lib.finished, { id, title, author, coverId, topics, finishedAt: new Date().toISOString() }],
-          };
+          const { title, author, coverId, topics, description } = book;
+          const read = { id, title, author, coverId, topics, description, finishedAt: new Date().toISOString() };
+          return { ...lib, shelf: lib.shelf.filter((b) => b.id !== id), finished: [...lib.finished, read] };
         }),
       // Changed my mind: off the pile, counted against its topics, never suggested again
       unmatchBook: (id) =>
@@ -121,7 +120,11 @@ export const LibraryProvider = ({ children }) => {
           return { ...lib, shelf: lib.shelf.filter((b) => b.id !== id), taste: recordUnmatch(lib.taste, book) };
         }),
       updateBook: (id, changes) =>
-        update((lib) => ({ ...lib, shelf: lib.shelf.map((book) => (book.id === id ? { ...book, ...changes } : book)) })),
+        update((lib) => ({
+          ...lib,
+          shelf: lib.shelf.map((book) => (book.id === id ? { ...book, ...changes } : book)),
+          finished: lib.finished.map((book) => (book.id === id ? { ...book, ...changes } : book)),
+        })),
       // Every like or skip teaches the taste profile
       recordSwipe: (book, liked) => update((lib) => ({ ...lib, taste: recordSwipe(lib.taste, book, liked) })),
       resetTaste: () => update((lib) => ({ ...lib, taste: emptyTaste() })),

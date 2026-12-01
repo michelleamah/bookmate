@@ -12,6 +12,47 @@ $shelf-front: #8a5a3a;
 }
 
 .bookshelf {
+  &__tabs {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0.25rem 0 1.5rem;
+    border-bottom: 1px solid $border;
+  }
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: $text-muted;
+    font-weight: 600;
+    text-decoration: none;
+
+    span {
+      padding: 0 0.35rem;
+      border-radius: 5px;
+      background: $page-bg;
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+    }
+
+    &:hover {
+      color: $text;
+    }
+
+    &--on {
+      color: $text;
+      border-bottom-color: $brand;
+
+      span {
+        background: color-mix(in srgb, $brand 12%, transparent);
+        color: $brand;
+      }
+    }
+  }
+
   &__shelves {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));

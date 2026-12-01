@@ -74,6 +74,24 @@
     }
   }
 
+  &__finished {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 1.5rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: $radius-button;
+    background: color-mix(in srgb, $brand 9%, transparent);
+    color: $brand;
+    font-size: 0.9375rem;
+    font-weight: 600;
+
+    span {
+      font-weight: 500;
+    }
+  }
+
   &__actions {
     display: flex;
     flex-wrap: wrap;
@@ -162,29 +180,3 @@
   }
 }
 
-.stars {
-  display: flex;
-  gap: 0.125rem;
-
-  &__star {
-    padding: 0;
-    border: none;
-    background: none;
-    color: #cbd5e1;
-    line-height: 0;
-    cursor: pointer;
-    transition: transform 0.1s;
-
-    &:hover:not(:disabled) {
-      transform: scale(1.15);
-    }
-
-    &:disabled {
-      cursor: default;
-    }
-
-    &--on {
-      color: #f59e0b;
-    }
-  }
-}

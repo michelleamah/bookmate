@@ -1,29 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, ChevronDown, ChevronUp, HeartOff, Star } from 'lucide-react';
+import { ArrowLeft, BookCheck, Check, ChevronDown, ChevronUp, HeartOff } from 'lucide-react';
 import BookCover from '../../components/BookCover/BookCover.jsx';
+import Stars from '../../components/Stars/Stars.jsx';
 import { useLibrary } from '../../context/LibraryContext.jsx';
 import { fetchDescriptions } from '../../utils/api.js';
 import './BookDetails.scss';
-
-const MAX_STARS = 5;
-
-const Stars = ({ value, onChange }) => (
-  <div className="stars" role={onChange ? 'radiogroup' : undefined}>
-    {Array.from({ length: MAX_STARS }, (_, i) => (
-      <button
-        key={i}
-        type="button"
-        className={`stars__star ${i < value ? 'stars__star--on' : ''}`}
-        onClick={onChange && (() => onChange(i + 1))}
-        disabled={!onChange}
-        aria-label={`${i + 1} star${i ? 's' : ''}`}
-      >
-        <Star size={onChange ? 26 : 16} fill={i < value ? 'currentColor' : 'none'} strokeWidth={1.75} />
-      </button>
-    ))}
-  </div>
-);
 
 const BookDetails = () => {
   const { id } = useParams();
@@ -58,7 +40,7 @@ const BookDetails = () => {
   if (!book) {
     return (
       <div className="page details__missing">
-        <p>This book isn&apos;t on your shelf.</p>
+        <p>This book isn&apos;t on your shelf or in your finished books.</p>
         <Link to="/bookshelf">Back to bookshelf</Link>
       </div>
     );
@@ -67,10 +49,11 @@ const BookDetails = () => {
   // "View full description" only appears when there's more to read than the short blurb
   const hasMore = fullDescription && fullDescription.length > (book.description?.length ?? 0) + 20;
 
-  const handleFinish = () => {
-    finishBook(id);
-    navigate('/bookshelf');
-  };
+  const isFinished = Boolean(book.finishedAt);
+  const finishedOn = isFinished && new Date(book.finishedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+
+  // Stay on the page after finishing, so rating it is one step away
+  const handleFinish = () => finishBook(id);
 
   const handleUnmatch = () => {
     if (window.confirm(`Unmatch from ${book.title}? It leaves your pile and won't be suggested again.`)) {
@@ -89,7 +72,9 @@ const BookDetails = () => {
 
   return (
     <div className="page details">
-      <Link to="/bookshelf" className="details__back"><ArrowLeft size={16} /> Bookshelf</Link>
+      <Link to={book.finishedAt ? '/bookshelf?tab=finished' : '/bookshelf'} className="details__back">
+        <ArrowLeft size={16} /> {book.finishedAt ? 'Finished' : 'TBR pile'}
+      </Link>
 
       <section className="details__hero">
         <BookCover book={book} className="details__cover" />
@@ -115,19 +100,26 @@ const BookDetails = () => {
             </button>
           )}
 
-          <div className="details__actions">
-            <button className="details__action" onClick={handleFinish}>
-              <Check size={16} /> Finished it
-            </button>
-            <button className="details__action details__action--quiet" onClick={handleUnmatch}>
-              <HeartOff size={16} /> Unmatch
-            </button>
-          </div>
+          {isFinished ? (
+            <p className="details__finished">
+              <BookCheck size={16} /> Finished {finishedOn}
+              {reviews.length === 0 && <span> · How was it? Rate it below.</span>}
+            </p>
+          ) : (
+            <div className="details__actions">
+              <button className="details__action" onClick={handleFinish}>
+                <Check size={16} /> Finished it
+              </button>
+              <button className="details__action details__action--quiet" onClick={handleUnmatch}>
+                <HeartOff size={16} /> Unmatch
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
       <section className="details__reviews">
-        <h2 className="details__heading">Your notes</h2>
+        <h2 className="details__heading">{isFinished ? 'Your review' : 'Your notes'}</h2>
         <form className="details__form" onSubmit={handleSubmit}>
           <Stars value={rating} onChange={setRating} />
           <textarea

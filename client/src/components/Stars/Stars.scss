@@ -1,0 +1,28 @@
+@use "../../styles/partials/variables" as *;
+
+.stars {
+  display: flex;
+  gap: 0.125rem;
+
+  &__star {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #cbd5e1;
+    line-height: 0;
+    cursor: pointer;
+    transition: transform 0.1s;
+
+    &:hover:not(:disabled) {
+      transform: scale(1.15);
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &--on {
+      color: #f59e0b;
+    }
+  }
+}
