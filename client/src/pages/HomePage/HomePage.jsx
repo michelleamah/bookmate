@@ -10,7 +10,7 @@ const HomePage = () => (
       <h1 className="home__title">BookMate</h1>
       <p className="home__description">A dating app for bookworms… but with books.</p>
       <p className="home__pitch">
-        Pick a genre, meet five books, swipe right on the ones you&apos;d take home.
+        Pick a genre, meet ten books, swipe right on the ones you&apos;d take home.
       </p>
       <Link to="/genres" className="home__button">
         Start matching <ArrowRight size={18} />
