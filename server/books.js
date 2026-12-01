@@ -3,7 +3,7 @@ const express = require('express');
 const { cleanTopics, scoreBook } = require('./recommend');
 
 const OPEN_LIBRARY = 'https://openlibrary.org';
-const MAX_BOOKS_PER_ROUND = 10;
+const MAX_BOOKS_PER_ROUND = 15; // the app asks for a few extra, then drops any it has already shown
 const POOL_SIZE = 50; // books fetched per request before picking at random
 const MAX_PER_AUTHOR = 2; // so one favourite author can't take over a round
 const DISCOVERY_SHARE = 0.3; // even with a taste profile, keep ~30% of each round random so readers find new things
@@ -39,17 +39,25 @@ const randomOffset = (poolKey) => {
 };
 
 // Open Library descriptions are user-written Markdown, sometimes with "See also" sections and links.
-// Turn one into a short plain-text blurb that ends on a full sentence.
-const toShortDescription = (raw) => {
-  const text = (typeof raw === 'object' ? raw?.value : raw) || '';
-  const clean = text
-    .split(/\n-{3,}|\n\s*\n/)[0] // first paragraph only, before any "----" section
+const cleanParagraph = (text) =>
+  text
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // [link text](url) -> link text
     .replace(/\[\d+\]|\(\[source\][^)]*\)/gi, '') // footnote markers and source links
     .replace(/[*_#>]/g, '') // Markdown formatting
     .replace(/\s+/g, ' ')
     .trim();
 
+const rawText = (raw) => (typeof raw === 'object' ? raw?.value : raw) || '';
+
+// The whole description, as plain paragraphs (stops at any "----" section such as "See also")
+const toFullDescription = (raw) => {
+  const paragraphs = rawText(raw).split(/\n-{3,}/)[0].split(/\n\s*\n/).map(cleanParagraph).filter(Boolean);
+  return paragraphs.length ? paragraphs.join('\n\n') : null;
+};
+
+// A short blurb for cards: the first paragraph, cut to end on a full sentence.
+const toShortDescription = (raw) => {
+  const clean = cleanParagraph(rawText(raw).split(/\n-{3,}|\n\s*\n/)[0]);
   if (clean.length <= MAX_DESCRIPTION_LENGTH) return clean || null;
   const cut = clean.slice(0, MAX_DESCRIPTION_LENGTH);
   const lastSentenceEnd = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
@@ -74,13 +82,20 @@ const getJson = async (url, attempts = 2) => {
 };
 
 // The description lives on each book's own page, not in the genre list.
-const fetchDescription = async (id) => {
+const fetchWork = async (id) => {
   try {
-    const work = await getJson(`${OPEN_LIBRARY}/works/${encodeURIComponent(id)}.json`);
-    return toShortDescription(work.description);
+    return await getJson(`${OPEN_LIBRARY}/works/${encodeURIComponent(id)}.json`);
   } catch {
     return null; // a missing description shouldn't stop the book from showing
   }
+};
+const fetchDescription = async (id) => toShortDescription((await fetchWork(id))?.description);
+
+// Same book, same author = same book, even if Open Library lists it twice
+const bookKey = (book) => `${book.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}|${book.author.toLowerCase()}`;
+const uniqueBooks = (books) => {
+  const seen = new Set();
+  return books.filter((book) => !seen.has(bookKey(book)) && seen.add(bookKey(book)));
 };
 
 // Keep only the fields the client uses. "/works/OL123W" -> "OL123W".
@@ -168,7 +183,7 @@ router.get('/', async (req, res) => {
       return { ...book, reason: score > 0 ? reason : null }; // a lucky random pick can still match your taste
     });
 
-    const picks = pickRandom([...forYou, ...discovery], count).map(({ score, ...book }) => book);
+    const picks = pickRandom(uniqueBooks([...forYou, ...discovery]), count).map(({ score, ...book }) => book);
     const descriptions = await Promise.all(picks.map((book) => fetchDescription(book.id)));
     res.json(picks.map((book, i) => ({ ...book, description: descriptions[i] })));
   } catch (error) {
@@ -177,9 +192,12 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/books/OL27448W/description -> { description } (for books saved before descriptions existed)
+// GET /api/books/OL27448W/description -> { description, full }
+// `description` = the short blurb; `full` = every paragraph (for "View full description")
 router.get('/:id/description', async (req, res) => {
-  res.json({ description: await fetchDescription(req.params.id) });
+  if (!/^OL\d+W$/.test(req.params.id)) return res.status(400).json({ error: 'Not a book id.' });
+  const work = await fetchWork(req.params.id);
+  res.json({ description: toShortDescription(work?.description), full: toFullDescription(work?.description) });
 });
 
-module.exports = { booksRouter: router };
+module.exports = { booksRouter: router, toShortDescription, toFullDescription, uniqueBooks };

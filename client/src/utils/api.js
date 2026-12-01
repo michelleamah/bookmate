@@ -18,10 +18,9 @@ export const fetchBooks = (genre, language, count, hints = {}) => {
   Object.entries(hints).forEach(([key, values]) => values.forEach((value) => params.append(key, value)));
   return request(`/books?${params}`);
 };
-export const fetchDescription = (id) =>
-  request(`/books/${encodeURIComponent(id)}/description`)
-    .then((data) => data.description)
-    .catch(() => null);
+// { description: the short blurb, full: every paragraph } (either can be null)
+export const fetchDescriptions = (id) =>
+  request(`/books/${encodeURIComponent(id)}/description`).catch(() => ({ description: null, full: null }));
 
 // Accounts
 export const getCurrentUser = () => request('/auth/me').then((data) => data.user).catch(() => null);

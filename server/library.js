@@ -15,20 +15,21 @@ const isValidLibrary = (library) =>
   library.shelf.every((book) => typeof book?.id === 'string' && typeof book?.title === 'string') &&
   typeof library.reviews === 'object' &&
   !Array.isArray(library.reviews) &&
-  (library.taste === undefined || (typeof library.taste === 'object' && !Array.isArray(library.taste)));
+  (library.taste === undefined || (typeof library.taste === 'object' && !Array.isArray(library.taste))) &&
+  (library.finished === undefined || (Array.isArray(library.finished) && library.finished.length <= MAX_BOOKS * 4));
 
 // GET /api/library -> { shelf, reviews, taste }
 router.get('/', async (req, res) => {
   res.json(await db.getLibrary(req.user.id));
 });
 
-// PUT /api/library { shelf, reviews, taste } -> saves the whole library
+// PUT /api/library { shelf, reviews, taste, finished } -> saves the whole library
 router.put('/', async (req, res) => {
   if (!isValidLibrary(req.body)) {
     return res.status(400).json({ error: 'Invalid library data.' });
   }
-  const { shelf, reviews, taste } = req.body;
-  await db.saveLibrary(req.user.id, { shelf, reviews, taste });
+  const { shelf, reviews, taste, finished } = req.body;
+  await db.saveLibrary(req.user.id, { shelf, reviews, taste, finished });
   res.json({ ok: true });
 });
 

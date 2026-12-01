@@ -1,7 +1,8 @@
 // The taste profile lives in the client; it's plain JavaScript, so it can be tested here too.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyTaste, recordSwipe, tasteHints, reasonText, likeRate, mergeTastes } from '../../client/src/utils/taste.js';
+import { emptyTaste, recordSwipe, recordUnmatch, tasteHints, reasonText, likeRate, mergeTastes } from '../../client/src/utils/taste.js';
+import { bookKey } from '../../client/src/utils/bookKey.js';
 
 const book = (id, topics, author = 'Someone', reason = null) => ({ id, title: id, topics, author, reason });
 
@@ -56,4 +57,19 @@ test('mergeTastes adds a guest profile into an account profile', () => {
   const merged = mergeTastes(a, b);
   assert.equal(merged.swipes, 2);
   assert.ok(merged.topics.Dragons > 3.9);
+});
+
+test('unmatching takes back the like, counts it against the topics, and blocks the book', () => {
+  const dune = book('dune', ['Deserts'], 'Frank Herbert');
+  const liked = recordSwipe(emptyTaste(), dune, true);
+  const unmatched = recordUnmatch(liked, dune);
+  assert.ok(unmatched.topics.Deserts < 0);
+  assert.ok(unmatched.authors['Frank Herbert'] < 0);
+  assert.deepEqual(unmatched.skipped, ['dune']);
+  assert.deepEqual(unmatched.stats, liked.stats); // the original swipe still counted
+});
+
+test('bookKey treats the same title and author as one book, whatever the punctuation', () => {
+  assert.equal(bookKey({ title: 'The Hobbit', author: 'J.R.R. Tolkien' }), bookKey({ title: 'the hobbit!', author: 'j.r.r. tolkien' }));
+  assert.notEqual(bookKey({ title: 'The Hobbit', author: 'A' }), bookKey({ title: 'The Hobbit', author: 'B' }));
 });

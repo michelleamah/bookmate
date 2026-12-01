@@ -49,8 +49,8 @@ Any Node host works the same way: set `DATABASE_URL` and `JWT_SECRET`, build, th
 | **Home** | Landing page with a "Start Matching" button. |
 | **Genre selection** | Choose from 8 genres and the language you read in (English by default; Spanish, French, German or any). |
 | **Book swiper** | Rounds of 10 books, each with a cover and short description. ♥ saves it with a stamped library-card "match"; ✕ skips it. "Meet 10 more" starts a new round instantly (it loads in the background), never repeating books you've seen or saved. |
-| **Bookshelf (TBR pile)** | Your liked books on wooden shelves, plus a **Your taste** panel: what BookMate has learned and how often you like its picks vs. random ones. |
-| **Book details** | Description, a 1–5 star rating and your comments. |
+| **Bookshelf (TBR pile)** | Your liked books on wooden shelves, plus a **Your taste** panel: what BookMate has learned and how often you like its picks vs. random ones. **Finished it** files a book as read; **Unmatch** removes it and counts against its topics. Neither comes back in future rounds. |
+| **Book details** | Short description with **View full description**, a 1–5 star rating, your comments, and Finished it / Unmatch. |
 | **Log in / sign up** | Username + password. Logged in, your shelf and reviews are saved to your account. |
 
 ## How recommendations work

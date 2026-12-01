@@ -2,6 +2,7 @@
 const SHELF_KEY = 'bookmate:shelf';
 const REVIEWS_KEY = 'bookmate:reviews';
 const TASTE_KEY = 'bookmate:taste';
+const FINISHED_KEY = 'bookmate:finished';
 
 const read = (key, fallback) => {
   try {
@@ -26,9 +27,11 @@ export const loadGuestLibrary = () => ({
   shelf: read(SHELF_KEY, null) ?? migrateOldShelf(),
   reviews: read(REVIEWS_KEY, {}),
   taste: read(TASTE_KEY, null),
+  finished: read(FINISHED_KEY, []),
 });
 
-export const saveGuestLibrary = ({ shelf, reviews, taste }) => {
+export const saveGuestLibrary = ({ shelf, reviews, taste, finished }) => {
+  localStorage.setItem(FINISHED_KEY, JSON.stringify(finished));
   localStorage.setItem(SHELF_KEY, JSON.stringify(shelf));
   localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
   localStorage.setItem(TASTE_KEY, JSON.stringify(taste));
@@ -38,4 +41,5 @@ export const clearGuestLibrary = () => {
   localStorage.removeItem(SHELF_KEY);
   localStorage.removeItem(REVIEWS_KEY);
   localStorage.removeItem(TASTE_KEY);
+  localStorage.removeItem(FINISHED_KEY);
 };

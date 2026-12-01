@@ -55,6 +55,20 @@ export const recordSwipe = (taste = emptyTaste(), book, liked) => {
   return { topics, authors, skipped, swipes: taste.swipes + 1, stats };
 };
 
+// Unmatching a saved book: take back its like, count it as a pass, and never suggest it again.
+export const recordUnmatch = (taste = emptyTaste(), book) => {
+  const topics = { ...taste.topics };
+  for (const topic of book.topics ?? []) {
+    topics[topic] = clamp((topics[topic] ?? 0) - LIKE_TOPIC + SKIP_TOPIC);
+  }
+  const authors = { ...taste.authors };
+  if (book.author && book.author !== 'Unknown author') {
+    authors[book.author] = clamp((authors[book.author] ?? 0) - LIKE_AUTHOR + SKIP_AUTHOR);
+  }
+  const skipped = [...taste.skipped.filter((id) => id !== book.id), book.id].slice(-MAX_REMEMBERED_SKIPS);
+  return { ...taste, topics, authors, skipped };
+};
+
 const strongest = (scores, { min, max, limit }) =>
   Object.entries(scores)
     .filter(([, score]) => score >= min && score <= max)

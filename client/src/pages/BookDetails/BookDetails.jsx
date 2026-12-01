@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Star } from 'lucide-react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Check, ChevronDown, ChevronUp, HeartOff, Star } from 'lucide-react';
 import BookCover from '../../components/BookCover/BookCover.jsx';
 import { useLibrary } from '../../context/LibraryContext.jsx';
-import { fetchDescription } from '../../utils/api.js';
+import { fetchDescriptions } from '../../utils/api.js';
 import './BookDetails.scss';
 
 const MAX_STARS = 5;
@@ -27,17 +27,31 @@ const Stars = ({ value, onChange }) => (
 
 const BookDetails = () => {
   const { id } = useParams();
-  const { findBook, updateBook, reviews: allReviews, addReview, ready } = useLibrary();
+  const navigate = useNavigate();
+  const { findBook, updateBook, finishBook, unmatchBook, reviews: allReviews, addReview, ready } = useLibrary();
   const book = findBook(id);
   const reviews = allReviews[id] ?? [];
   const [comment, setComment] = useState('');
   const [rating, setRating] = useState(0);
-  const needsDescription = book && book.description === undefined;
+  const [fullDescription, setFullDescription] = useState(null);
+  const [showFull, setShowFull] = useState(false);
+  const onShelf = Boolean(book);
+  const needsDescription = onShelf && book.description === undefined;
 
-  // Books saved before descriptions existed: look the description up once and save it.
+  // Look up the full description (and the short one, for books saved before descriptions existed)
   useEffect(() => {
-    if (needsDescription) fetchDescription(id).then((description) => updateBook(id, { description }));
-  }, [needsDescription, id, updateBook]);
+    if (!onShelf) return;
+    let ignore = false;
+    fetchDescriptions(id).then(({ description, full }) => {
+      if (ignore) return;
+      setFullDescription(full);
+      if (needsDescription) updateBook(id, { description });
+    });
+    return () => {
+      ignore = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch once per book
+  }, [id, onShelf]);
 
   if (!ready) return null;
 
@@ -49,6 +63,21 @@ const BookDetails = () => {
       </div>
     );
   }
+
+  // "View full description" only appears when there's more to read than the short blurb
+  const hasMore = fullDescription && fullDescription.length > (book.description?.length ?? 0) + 20;
+
+  const handleFinish = () => {
+    finishBook(id);
+    navigate('/bookshelf');
+  };
+
+  const handleUnmatch = () => {
+    if (window.confirm(`Unmatch from ${book.title}? It leaves your pile and won't be suggested again.`)) {
+      unmatchBook(id);
+      navigate('/bookshelf');
+    }
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -67,11 +96,33 @@ const BookDetails = () => {
         <div className="details__info">
           <h1 className="details__title">{book.title}</h1>
           <p className="details__author">{book.author}</p>
-          <p className="details__description">
-            {book.description === undefined
-              ? 'Loading description…'
-              : book.description || 'No description available for this book yet.'}
-          </p>
+          {showFull && hasMore ? (
+            <div className="details__description details__description--full">
+              {fullDescription.split('\n\n').map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
+            </div>
+          ) : (
+            <p className="details__description">
+              {book.description === undefined
+                ? 'Loading description…'
+                : book.description || fullDescription || 'No description available for this book yet.'}
+            </p>
+          )}
+          {hasMore && (
+            <button className="details__more" onClick={() => setShowFull((open) => !open)} aria-expanded={showFull}>
+              {showFull ? <>Show less <ChevronUp size={16} /></> : <>View full description <ChevronDown size={16} /></>}
+            </button>
+          )}
+
+          <div className="details__actions">
+            <button className="details__action" onClick={handleFinish}>
+              <Check size={16} /> Finished it
+            </button>
+            <button className="details__action details__action--quiet" onClick={handleUnmatch}>
+              <HeartOff size={16} /> Unmatch
+            </button>
+          </div>
         </div>
       </section>
 

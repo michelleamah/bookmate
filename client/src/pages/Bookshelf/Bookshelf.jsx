@@ -1,12 +1,18 @@
 import { Link } from 'react-router-dom';
-import { Check, CloudOff } from 'lucide-react';
+import { Check, CloudOff, HeartOff } from 'lucide-react';
 import BookCover from '../../components/BookCover/BookCover.jsx';
 import TastePanel from '../../components/TastePanel/TastePanel.jsx';
 import { useLibrary } from '../../context/LibraryContext.jsx';
 import './Bookshelf.scss';
 
 const Bookshelf = () => {
-  const { shelf, removeFromShelf, user, ready } = useLibrary();
+  const { shelf, finishBook, unmatchBook, user, ready } = useLibrary();
+
+  const confirmUnmatch = (book) => {
+    if (window.confirm(`Unmatch from ${book.title}? It leaves your pile and won't be suggested again.`)) {
+      unmatchBook(book.id);
+    }
+  };
   const count = shelf.length;
 
   return (
@@ -44,9 +50,18 @@ const Bookshelf = () => {
                 <span className="bookshelf__title">{book.title}</span>
                 <span className="bookshelf__author">{book.author}</span>
               </Link>
-              <button className="bookshelf__remove" onClick={() => removeFromShelf(book.id)}>
-                <Check size={14} /> Finished it
-              </button>
+              <div className="bookshelf__actions">
+                <button className="bookshelf__action" onClick={() => finishBook(book.id)} title="Read it: take it off your pile">
+                  <Check size={14} /> Finished it
+                </button>
+                <button
+                  className="bookshelf__action bookshelf__action--quiet"
+                  onClick={() => confirmUnmatch(book)}
+                  title="Not for you after all: remove it and don't suggest it again"
+                >
+                  <HeartOff size={14} /> Unmatch
+                </button>
+              </div>
             </div>
           ))}
         </div>

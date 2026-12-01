@@ -1,17 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '../utils/api.js';
 import { loadGuestLibrary, saveGuestLibrary, clearGuestLibrary } from '../utils/guestStorage.js';
-import { emptyTaste, mergeTastes, recordSwipe } from '../utils/taste.js';
+import { emptyTaste, mergeTastes, recordSwipe, recordUnmatch } from '../utils/taste.js';
+import { bookKey } from '../utils/bookKey.js';
 
 // One place that knows who is logged in and what's on their shelf.
 // Logged in  -> the library is saved to the server (follows you to any device).
 // Logged out -> the library is saved in this browser only.
 const LibraryContext = createContext(null);
 
-const EMPTY = { shelf: [], reviews: {}, taste: emptyTaste() };
+const EMPTY = { shelf: [], reviews: {}, taste: emptyTaste(), finished: [] };
 
-// Libraries saved before taste profiles existed don't have one yet
-const withTaste = (library) => ({ ...library, taste: library.taste ?? emptyTaste() });
+// Libraries saved before taste profiles or finished books existed don't have them yet
+const withTaste = (library) => ({ ...library, taste: library.taste ?? emptyTaste(), finished: library.finished ?? [] });
 
 // When a guest logs in, keep what they saved before logging in.
 const mergeLibraries = (account, guest) => {
@@ -24,6 +25,7 @@ const mergeLibraries = (account, guest) => {
     shelf: [...account.shelf, ...guest.shelf.filter((book) => !ids.has(book.id))],
     reviews,
     taste: mergeTastes(account.taste, guest.taste),
+    finished: [...account.finished, ...guest.finished.filter((book) => !account.finished.some((f) => f.id === book.id))],
   };
 };
 
@@ -89,9 +91,35 @@ export const LibraryProvider = ({ children }) => {
       findBook: (id) => library.shelf.find((book) => book.id === id),
       isOnShelf: (id) => library.shelf.some((book) => book.id === id),
 
+      // Has this reader already dealt with this book (saved, finished or passed on)?
+      // Matched by id and by title + author, so a book listed twice by Open Library still counts.
+      knownBooks: () => {
+        const ids = new Set([...library.taste.skipped, ...library.shelf.map((b) => b.id), ...library.finished.map((b) => b.id)]);
+        const keys = new Set([...library.shelf, ...library.finished].map(bookKey));
+        return { ids, keys };
+      },
+
       addToShelf: (book) =>
         update((lib) => (lib.shelf.some((b) => b.id === book.id) ? lib : { ...lib, shelf: [...lib.shelf, book] })),
-      removeFromShelf: (id) => update((lib) => ({ ...lib, shelf: lib.shelf.filter((book) => book.id !== id) })),
+      // Read it: off the TBR pile, remembered so it's never suggested again
+      finishBook: (id) =>
+        update((lib) => {
+          const book = lib.shelf.find((b) => b.id === id);
+          if (!book) return lib;
+          const { title, author, coverId, topics } = book;
+          return {
+            ...lib,
+            shelf: lib.shelf.filter((b) => b.id !== id),
+            finished: [...lib.finished, { id, title, author, coverId, topics, finishedAt: new Date().toISOString() }],
+          };
+        }),
+      // Changed my mind: off the pile, counted against its topics, never suggested again
+      unmatchBook: (id) =>
+        update((lib) => {
+          const book = lib.shelf.find((b) => b.id === id);
+          if (!book) return lib;
+          return { ...lib, shelf: lib.shelf.filter((b) => b.id !== id), taste: recordUnmatch(lib.taste, book) };
+        }),
       updateBook: (id, changes) =>
         update((lib) => ({ ...lib, shelf: lib.shelf.map((book) => (book.id === id ? { ...book, ...changes } : book)) })),
       // Every like or skip teaches the taste profile

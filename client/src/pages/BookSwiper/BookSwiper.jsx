@@ -6,39 +6,56 @@ import { useLibrary } from '../../context/LibraryContext.jsx';
 import { fetchBooks, coverUrl } from '../../utils/api.js';
 import { getLanguage } from '../../utils/preferences.js';
 import { isLearning, reasonText, tasteHints } from '../../utils/taste.js';
+import { bookKey } from '../../utils/bookKey.js';
 import './BookSwiper.scss';
 
 const ROUND_SIZE = 10;
+const FETCH_SIZE = 15; // ask for a few extra: any already seen, saved, finished or passed on are dropped
 const PREFETCH_AT = ROUND_SIZE - 4; // start loading the next round when this many books are left
 
 const TODAY = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 const BookSwiper = () => {
   const navigate = useNavigate();
-  const { addToShelf, isOnShelf, recordSwipe, taste, shelf, user } = useLibrary();
+  const { addToShelf, knownBooks, recordSwipe, taste, shelf, user } = useLibrary();
   const { genre, label, language = getLanguage() } = useLocation().state || {};
   const [books, setBooks] = useState([]);
   const [index, setIndex] = useState(0);
-  const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
+  const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error' | 'empty'
   const [showMatch, setShowMatch] = useState(false);
   const [likedThisRound, setLikedThisRound] = useState(0);
 
-  const seen = useRef(new Set()); // books already shown this visit, so rounds don't repeat
+  const seen = useRef({ ids: new Set(), keys: new Set() }); // books shown this visit
   const nextRound = useRef(null); // the next round, loading in the background
-  // Read the latest shelf and taste when a round is requested, without re-running effects on every swipe
-  const latest = useRef({ isOnShelf, taste });
-  latest.current = { isOnShelf, taste };
+  // The latest shelf and taste, read when a round starts, without re-running effects on every swipe
+  const latest = useRef({ knownBooks, taste });
+  latest.current = { knownBooks, taste };
 
-  // One round = up to 10 books you haven't seen, skipped before, or saved, ranked by your taste so far
-  const loadRound = useCallback(() => {
-    const { taste: currentTaste } = latest.current;
-    const skipped = new Set(currentTaste.skipped);
-    return fetchBooks(genre, language, ROUND_SIZE, tasteHints(currentTaste)).then((data) =>
-      data.filter((b) => !seen.current.has(b.id) && !skipped.has(b.id) && !latest.current.isOnShelf(b.id)),
-    );
-  }, [genre, language]);
+  // Ask for books ranked by your taste so far. Nothing is filtered here: a round loading in the
+  // background would miss books you see or like while it loads. Filtering happens in startRound.
+  const loadRound = useCallback(
+    () => fetchBooks(genre, language, FETCH_SIZE, tasteHints(latest.current.taste)),
+    [genre, language],
+  );
 
-  const startRound = (roundBooks) => {
+  // Keep only books you haven't seen this visit, saved, finished or passed on (by id and by title + author)
+  const freshOnly = (data) => {
+    const known = latest.current.knownBooks();
+    const isNew = (b) =>
+      !seen.current.ids.has(b.id) && !seen.current.keys.has(bookKey(b)) && !known.ids.has(b.id) && !known.keys.has(bookKey(b));
+    const unique = new Set();
+    return data.filter((b) => isNew(b) && !unique.has(bookKey(b)) && unique.add(bookKey(b))).slice(0, ROUND_SIZE);
+  };
+
+  // Start a round from a batch of books; if every one was a repeat, ask once more before giving up
+  const startRound = async (pending, isCancelled = () => false) => {
+    let roundBooks = freshOnly(await pending);
+    if (!roundBooks.length && !isCancelled()) roundBooks = freshOnly(await loadRound());
+    if (isCancelled()) return;
+    if (!roundBooks.length) {
+      setStatus('empty');
+      return;
+    }
     setBooks(roundBooks);
     setIndex(0);
     setLikedThisRound(0);
@@ -54,19 +71,21 @@ const BookSwiper = () => {
     // If this effect is cleaned up (you leave the page, or React re-runs it in development),
     // ignore the late answer so it can't replace books you're already swiping through.
     let ignore = false;
-    loadRound()
-      .then((roundBooks) => !ignore && startRound(roundBooks))
-      .catch(() => !ignore && setStatus('error'));
+    startRound(loadRound(), () => ignore).catch(() => !ignore && setStatus('error'));
     return () => {
       ignore = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- startRound reads the latest state through refs
   }, [genre, navigate, loadRound]);
 
   const book = books[index];
 
   // Remember what's been shown; preload the next cover; start fetching the next round early
   useEffect(() => {
-    if (book) seen.current.add(book.id);
+    if (book) {
+      seen.current.ids.add(book.id);
+      seen.current.keys.add(bookKey(book));
+    }
     const next = books[index + 1];
     if (next?.coverId) new Image().src = coverUrl(next.coverId);
     if (books.length && index >= PREFETCH_AT && !nextRound.current) {
@@ -96,15 +115,31 @@ const BookSwiper = () => {
 
   const handleMoreBooks = async () => {
     setStatus('loading');
+    const pending = nextRound.current ?? loadRound();
+    nextRound.current = null;
     try {
-      const roundBooks = await (nextRound.current ?? loadRound());
-      nextRound.current = null;
-      startRound(roundBooks);
+      await startRound(pending);
     } catch {
-      nextRound.current = null;
       setStatus('error');
     }
   };
+
+  if (status === 'empty') {
+    return (
+      <div className="browse">
+        <div className="browse__status">
+          <p>
+            You&apos;ve met every {label ? `${label.toLowerCase()} ` : ''}book we could find for now.
+            <span className="browse__round-summary">Try another genre or language.</span>
+          </p>
+          <div className="browse__status-actions">
+            <Link to="/genres" className="browse__primary">Try another genre</Link>
+            <Link to="/bookshelf" className="browse__secondary">See your TBR pile</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (status === 'loading' || status === 'error') {
     return (
