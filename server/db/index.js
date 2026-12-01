@@ -43,4 +43,10 @@ module.exports = {
   createUser: (username, passwordHash) => store.createUser(username, passwordHash),
   getLibrary: async (userId) => (await store.getLibrary(userId)) ?? EMPTY_LIBRARY,
   saveLibrary: (userId, library) => store.saveLibrary(userId, library),
+  addReview: (userId, review) => store.addReview(userId, review),
+  listRecentReviews: (options) => store.listRecentReviews(options),
+  listBookReviews: (bookId, limit) => store.listBookReviews(bookId, limit),
+  bookRatings: (bookIds) => store.bookRatings(bookIds),
+  deleteReview: (id, userId) => store.deleteReview(id, userId),
+  reportReview: (id, userId) => store.reportReview(id, userId),
 };

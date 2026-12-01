@@ -6,15 +6,20 @@ import './Header.scss';
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/genres', label: 'Discover', alsoActiveOn: ['/browse'] },
-  { to: '/bookshelf', label: 'Bookshelf', alsoActiveOn: ['/book/'] },
+  { to: '/bookshelf', label: 'Bookshelf' },
+  { to: '/community', label: 'Community' },
 ];
 
 const Header = () => {
   const { pathname } = useLocation();
-  const { user, ready, logOut, shelf } = useLibrary();
+  const { user, ready, logOut, shelf, findBook } = useLibrary();
+
+  // A book page belongs to Bookshelf if the book is yours, otherwise to Community (where you found it)
+  const bookId = pathname.startsWith('/book/') && pathname.slice('/book/'.length);
+  const section = bookId ? (findBook(bookId) ? '/bookshelf' : '/community') : pathname;
 
   const isActive = ({ to, alsoActiveOn = [] }) =>
-    pathname === to || alsoActiveOn.some((prefix) => pathname.startsWith(prefix));
+    section === to || alsoActiveOn.some((prefix) => section.startsWith(prefix));
 
   return (
     <header className="header">

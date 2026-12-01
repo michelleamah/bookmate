@@ -134,6 +134,7 @@
     }
 
     &__nav {
+      gap: 1.25rem;
       grid-column: 1 / -1;
       grid-row: 2;
       justify-content: center;

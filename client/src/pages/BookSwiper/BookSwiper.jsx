@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Heart, Sparkles, X } from 'lucide-react';
+import { Heart, RotateCcw, Sparkles, Star, X } from 'lucide-react';
 import BookCover from '../../components/BookCover/BookCover.jsx';
 import { useLibrary } from '../../context/LibraryContext.jsx';
-import { fetchBooks, coverUrl } from '../../utils/api.js';
+import { fetchBooks, coverUrl, getRatings } from '../../utils/api.js';
 import { getLanguage } from '../../utils/preferences.js';
 import { isLearning, reasonText, tasteHints } from '../../utils/taste.js';
 import { bookKey } from '../../utils/bookKey.js';
@@ -17,13 +17,15 @@ const TODAY = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 
 
 const BookSwiper = () => {
   const navigate = useNavigate();
-  const { addToShelf, knownBooks, recordSwipe, taste, shelf, user } = useLibrary();
+  const { addToShelf, knownBooks, recordSwipe, undoSwipe, taste, shelf, user } = useLibrary();
   const { genre, label, language = getLanguage() } = useLocation().state || {};
   const [books, setBooks] = useState([]);
   const [index, setIndex] = useState(0);
   const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error' | 'empty'
   const [showMatch, setShowMatch] = useState(false);
   const [likedThisRound, setLikedThisRound] = useState(0);
+  const [ratings, setRatings] = useState({}); // what BookMate readers rated this round's books
+  const [lastSwipe, setLastSwipe] = useState(null); // so a slip of the thumb can be undone
 
   const seen = useRef({ ids: new Set(), keys: new Set() }); // books shown this visit
   const nextRound = useRef(null); // the next round, loading in the background
@@ -59,7 +61,10 @@ const BookSwiper = () => {
     setBooks(roundBooks);
     setIndex(0);
     setLikedThisRound(0);
+    setLastSwipe(null);
+    setRatings({});
     setStatus('ready');
+    getRatings(roundBooks.map((b) => b.id)).then((found) => !isCancelled() && setRatings(found));
   };
 
   // First round
@@ -96,12 +101,16 @@ const BookSwiper = () => {
 
   const nextBook = () => setIndex((i) => i + 1);
 
+  const remember = (liked) => setLastSwipe({ book, liked, tasteBefore: taste, index });
+
   const handleSkip = () => {
+    remember(false);
     recordSwipe(book, false);
     nextBook();
   };
 
   const handleLike = () => {
+    remember(true);
     recordSwipe(book, true);
     addToShelf(book);
     setLikedThisRound((n) => n + 1);
@@ -111,6 +120,15 @@ const BookSwiper = () => {
   const handleCloseMatch = () => {
     setShowMatch(false);
     nextBook();
+  };
+
+  // Only the swipe just made can be undone
+  const canUndo = lastSwipe && lastSwipe.index === index - 1;
+  const handleUndo = () => {
+    undoSwipe(lastSwipe);
+    if (lastSwipe.liked) setLikedThisRound((n) => n - 1);
+    setIndex(lastSwipe.index);
+    setLastSwipe(null);
   };
 
   const handleMoreBooks = async () => {
@@ -175,6 +193,11 @@ const BookSwiper = () => {
             <button className="browse__primary" onClick={handleMoreBooks}>Meet {ROUND_SIZE} more</button>
             <Link to="/bookshelf" className="browse__secondary">See your TBR pile</Link>
           </div>
+          {canUndo && (
+            <button className="browse__undo-link" onClick={handleUndo}>
+              <RotateCcw size={14} /> Undo last swipe
+            </button>
+          )}
           {!user && likedThisRound > 0 && (
             <Link to="/login" state={{ from: '/bookshelf' }} className="browse__login-nudge">
               Log in so your matches don&apos;t get lost
@@ -209,11 +232,26 @@ const BookSwiper = () => {
           )}
           <h1 className="browse__title">{book.title}</h1>
           <p className="browse__author">{book.author}</p>
+          {ratings[book.id] && (
+            <p className="browse__rating">
+              <Star size={14} fill="currentColor" /> {ratings[book.id].average.toFixed(1)}
+              <span> · rated by {ratings[book.id].count} BookMate reader{ratings[book.id].count === 1 ? '' : 's'}</span>
+            </p>
+          )}
           <p className="browse__description">{book.description || 'No description available for this book yet.'}</p>
         </div>
       </article>
 
       <div className="browse__actions">
+        <button
+          className="browse__action browse__action--undo"
+          onClick={handleUndo}
+          disabled={!canUndo}
+          aria-label="Undo last swipe"
+          title="Undo last swipe"
+        >
+          <RotateCcw size={20} strokeWidth={2.25} />
+        </button>
         <button className="browse__action browse__action--skip" onClick={handleSkip} aria-label="Skip" title="Skip">
           <X size={28} strokeWidth={2.5} />
         </button>

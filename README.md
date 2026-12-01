@@ -48,10 +48,11 @@ Any Node host works the same way: set `DATABASE_URL` and `JWT_SECRET`, build, th
 | --- | --- |
 | **Home** | Landing page with a "Start Matching" button. |
 | **Genre selection** | Choose from 8 genres and the language you read in (English by default; Spanish, French, German or any). |
-| **Book swiper** | Rounds of 10 books, each with a cover and short description. ♥ saves it with a stamped library-card "match"; ✕ skips it. "Meet 10 more" starts a new round instantly (it loads in the background), never repeating books you've seen or saved. |
+| **Book swiper** | Rounds of 10 books, each with a cover and short description. ♥ saves it with a stamped library-card "match"; ✕ skips it; ↺ undoes the last swipe. Books other readers rated show their average. "Meet 10 more" starts a new round instantly (it loads in the background), never repeating books you've seen or saved. |
 | **Bookshelf (TBR pile)** | Your liked books on wooden shelves, plus a **Your taste** panel: what BookMate has learned and how often you like its picks vs. random ones. **Finished it** moves a book to the **Finished** tab; **Unmatch** removes it and counts against its topics. Neither comes back in future rounds. |
 | **Finished** | Every book you've read, newest first, with the date and all your ratings and notes (and a nudge to review ones you haven't). |
-| **Book details** | Short description with **View full description**, a 1–5 star rating, your comments, and Finished it / Unmatch. |
+| **Book details** | Short description with **View full description**, a 1–5 star rating, your comments, and Finished it / Unmatch. Finished books can share their review with the community (or make it private again). **What other readers think** lists everyone's shared reviews and the average rating. Opens for any book, so books from the feed can be added to your pile. |
+| **Community** | A live feed of reviews readers have shared, newest first, updated every 15 seconds. Your own reviews can be removed; other people's can be reported, and 3 reports hide a review. |
 | **Log in / sign up** | Username + password. Logged in, your shelf and reviews are saved to your account. |
 
 ## How recommendations work
@@ -100,6 +101,10 @@ bookmate/
 | `POST /api/auth/signup` · `/login` · `/logout` | `{ username, password }`; sets or clears the login cookie |
 | `GET /api/auth/me` | The logged-in user, or `null` |
 | `GET` / `PUT /api/library` | The logged-in user's `{ shelf, reviews }` |
+| `GET /api/community/feed?before=…` | Latest shared reviews, 20 at a time |
+| `GET /api/community/books/:id` | A book's shared reviews and average rating |
+| `GET /api/community/ratings?ids=…` | Average ratings for up to 30 books |
+| `POST /api/community/reviews` · `DELETE /api/community/reviews/:id` · `POST …/:id/report` | Share, remove (your own) or report a review (logged in; rate limited) |
 
 ## Lessons learned
 

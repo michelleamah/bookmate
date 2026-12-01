@@ -34,6 +34,24 @@ export const logOut = () => request('/auth/logout', { method: 'POST' });
 export const getLibrary = () => request('/library');
 export const saveLibrary = (library) => request('/library', { method: 'PUT', body: library });
 
+// Community reviews (shared by readers who chose to)
+export const getFeed = (before) => request(`/community/feed${before ? `?before=${encodeURIComponent(before)}` : ''}`);
+export const getBookReviews = (id) => request(`/community/books/${encodeURIComponent(id)}`);
+// { [bookId]: { average, count } }; a failed lookup just means no ratings are shown
+export const getRatings = (ids) => {
+  if (!ids.length) return Promise.resolve({});
+  const params = new URLSearchParams();
+  ids.forEach((id) => params.append('ids', id));
+  return request(`/community/ratings?${params}`).then((data) => data.ratings).catch(() => ({}));
+};
+export const shareReview = (book, rating, text) =>
+  request('/community/reviews', {
+    method: 'POST',
+    body: { book: { id: book.id, title: book.title, author: book.author, coverId: book.coverId ?? null }, rating, text },
+  }).then((data) => data.review);
+export const unshareReview = (id) => request(`/community/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const reportReview = (id) => request(`/community/reviews/${encodeURIComponent(id)}/report`, { method: 'POST' });
+
 // Covers come straight from Open Library's image server
 export const coverUrl = (coverId, size = 'L') =>
   coverId ? `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg` : null;

@@ -171,6 +171,84 @@
     }
   }
 
+  &__community-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.75rem;
+    color: $text;
+    font-weight: 700;
+
+    svg {
+      color: #f59e0b; // same gold as the stars
+    }
+
+    span {
+      color: $text-muted;
+      font-weight: 500;
+    }
+  }
+
+  &__share {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: $text-body;
+    font-size: 0.9375rem;
+    cursor: pointer;
+
+    input {
+      width: 1rem;
+      height: 1rem;
+      accent-color: $brand;
+    }
+  }
+
+  &__share-hint,
+  &__empty {
+    color: $text-muted;
+    font-size: 0.9375rem;
+
+    a {
+      color: $brand;
+      font-weight: 600;
+    }
+  }
+
+  &__error {
+    color: $brand;
+    font-size: 0.875rem;
+  }
+
+  &__shared {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.5rem;
+    color: $text-muted;
+    font-size: 0.8125rem;
+
+    button {
+      padding: 0;
+      border: none;
+      background: none;
+      color: $brand;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__community {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
   &__missing {
     text-align: center;
 

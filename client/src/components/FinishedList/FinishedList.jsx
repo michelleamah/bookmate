@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BookCheck, PenLine } from 'lucide-react';
+import { BookCheck, Globe, PenLine } from 'lucide-react';
 import BookCover from '../BookCover/BookCover.jsx';
 import Stars from '../Stars/Stars.jsx';
 import { useLibrary } from '../../context/LibraryContext.jsx';
@@ -13,6 +13,7 @@ const FinishedList = () => {
   const books = [...finished].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
 
   const ratings = books.flatMap((book) => (reviews[book.id] ?? []).map((r) => r.rating).filter(Boolean));
+  const thisYear = books.filter((book) => new Date(book.finishedAt).getFullYear() === new Date().getFullYear()).length;
   const average = ratings.length ? (ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1) : null;
 
   if (books.length === 0) {
@@ -29,6 +30,7 @@ const FinishedList = () => {
     <>
       <p className="finished__summary">
         {books.length} book{books.length === 1 ? '' : 's'} read
+        {thisYear !== books.length && <> · {thisYear} this year</>}
         {average && <> · average rating <strong>{average}</strong> ★</>}
       </p>
 
@@ -55,7 +57,12 @@ const FinishedList = () => {
                     {bookReviews.map((review, i) => (
                       <li key={i} className="finished__review">
                         <p>{review.text}</p>
-                        {review.date && <span>{formatDate(review.date)}</span>}
+                        {review.date && (
+                          <span>
+                            {formatDate(review.date)}
+                            {review.sharedId && <> · <Globe size={12} /> shared</>}
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>

@@ -4,6 +4,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('./db');
+const { rateLimit } = require('./rateLimit');
 
 const COOKIE_NAME = 'bookmate_session';
 const SESSION_DAYS = 30;
@@ -40,6 +41,10 @@ const requireUser = async (req, res, next) => {
   res.status(401).json({ error: 'Please log in.' });
 };
 
+// Slow down password guessing and mass sign-ups from one address
+const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
+const signupLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 5 });
+
 const validate = ({ username, password }) => {
   if (typeof username !== 'string' || !/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
     return 'Usernames are 3–30 characters: letters, numbers and underscores.';
@@ -50,7 +55,7 @@ const validate = ({ username, password }) => {
   return null;
 };
 
-router.post('/signup', async (req, res) => {
+router.post('/signup', signupLimit, async (req, res) => {
   const error = validate(req.body);
   if (error) return res.status(400).json({ error });
 
@@ -63,7 +68,7 @@ router.post('/signup', async (req, res) => {
   res.status(201).json({ user: publicUser(user) });
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimit, async (req, res) => {
   const { username, password } = req.body ?? {};
   const user = typeof username === 'string' && (await db.findUserByName(username));
   const ok = user && typeof password === 'string' && (await bcrypt.compare(password, user.passwordHash));
@@ -84,4 +89,4 @@ router.get('/me', async (req, res) => {
   res.json({ user: user ? publicUser(user) : null });
 });
 
-module.exports = { authRouter: router, requireUser };
+module.exports = { authRouter: router, requireUser, userFromCookie };

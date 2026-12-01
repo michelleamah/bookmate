@@ -127,9 +127,27 @@ export const LibraryProvider = ({ children }) => {
         })),
       // Every like or skip teaches the taste profile
       recordSwipe: (book, liked) => update((lib) => ({ ...lib, taste: recordSwipe(lib.taste, book, liked) })),
+      // Take back the last swipe: put the taste profile back as it was, and un-save the book if it was a like
+      undoSwipe: ({ book, liked, tasteBefore }) =>
+        update((lib) => ({
+          ...lib,
+          taste: tasteBefore,
+          shelf: liked ? lib.shelf.filter((b) => b.id !== book.id) : lib.shelf,
+        })),
       resetTaste: () => update((lib) => ({ ...lib, taste: emptyTaste() })),
       addReview: (id, review) =>
         update((lib) => ({ ...lib, reviews: { ...lib.reviews, [id]: [...(lib.reviews[id] ?? []), review] } })),
+      // A review shared with the community has sharedId; this marks it private again after it's taken down
+      forgetShared: (sharedId) =>
+        update((lib) => ({
+          ...lib,
+          reviews: Object.fromEntries(
+            Object.entries(lib.reviews).map(([id, list]) => [
+              id,
+              list.map(({ sharedId: shared, ...review }) => (shared && shared !== sharedId ? { ...review, sharedId: shared } : review)),
+            ]),
+          ),
+        })),
 
       logIn: (username, password) => signIn(api.logIn, username, password),
       signUp: (username, password) => signIn(api.signUp, username, password),

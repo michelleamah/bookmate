@@ -7,6 +7,7 @@ import BookSwiper from './pages/BookSwiper/BookSwiper.jsx';
 import Bookshelf from './pages/Bookshelf/Bookshelf.jsx';
 import BookDetails from './pages/BookDetails/BookDetails.jsx';
 import LoginPage from './pages/LoginPage/LoginPage.jsx';
+import Community from './pages/Community/Community.jsx';
 
 const App = () => (
   <BrowserRouter>
@@ -18,6 +19,7 @@ const App = () => (
         <Route path="/browse" element={<BookSwiper />} />
         <Route path="/bookshelf" element={<Bookshelf />} />
         <Route path="/book/:id" element={<BookDetails />} />
+        <Route path="/community" element={<Community />} />
         <Route path="/login" element={<LoginPage />} />
       </Routes>
     </main>

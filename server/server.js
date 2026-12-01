@@ -6,6 +6,7 @@ const db = require('./db');
 const { booksRouter } = require('./books');
 const { authRouter } = require('./auth');
 const { libraryRouter } = require('./library');
+const { communityRouter } = require('./community');
 
 const PORT = process.env.PORT || 3000;
 const CLIENT_BUILD = path.join(__dirname, '..', 'client', 'dist');
@@ -18,6 +19,7 @@ app.use(cookieParser());
 app.use('/api/books', booksRouter); // GET /api/books?genre=fantasy
 app.use('/api/auth', authRouter); // POST /signup, /login, /logout · GET /me
 app.use('/api/library', libraryRouter); // GET / PUT the logged-in user's shelf, reviews and taste
+app.use('/api/community', communityRouter); // public reviews: feed, per-book reviews, ratings
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 

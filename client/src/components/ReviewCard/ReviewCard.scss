@@ -1,0 +1,113 @@
+@use "../../styles/partials/variables" as *;
+
+.review-card {
+  padding: 1rem 1.25rem;
+  border: 1px solid $border;
+  border-radius: $radius-sm;
+  background: $surface;
+
+  &--feed {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 1rem;
+
+    @include tablet {
+      grid-template-columns: 4.5rem 1fr;
+    }
+  }
+
+  // Arrived while you were watching the feed
+  &--new {
+    animation: review-card-arrive 2.5s ease-out;
+  }
+
+  &__cover img,
+  &__cover .book-cover {
+    width: 100%;
+    border-radius: 2px 4px 4px 2px;
+  }
+
+  &__meta {
+    color: $text-muted;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+
+    strong {
+      color: $text;
+    }
+  }
+
+  &__book {
+    color: $text;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      color: $brand;
+      text-decoration: underline;
+    }
+  }
+
+  &__time {
+    white-space: nowrap;
+  }
+
+  .stars {
+    margin-top: 0.375rem;
+  }
+
+  &__text {
+    margin-top: 0.375rem;
+    color: $text-body;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: $text-muted;
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: $brand;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  &__error {
+    color: $brand;
+    font-size: 0.8125rem;
+  }
+}
+
+@keyframes review-card-arrive {
+  from {
+    background: color-mix(in srgb, $brand 12%, $surface);
+  }
+  to {
+    background: $surface;
+  }
+}
