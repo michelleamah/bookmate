@@ -2,6 +2,8 @@
 
 A Tinder-style book recommender: pick a genre, swipe through books, and save the ones you like to a virtual bookshelf where you can rate and comment on them. Create an account to keep your shelf on any device.
 
+**Try it live: [bookmate-mfzd.onrender.com](https://bookmate-mfzd.onrender.com)** (on Render's free plan, the first visit after a quiet spell can take up to a minute to wake up).
+
 ## Tech stack
 
 - **Frontend:** React, React Router, Sass, Vite, Lucide icons, Inter + Fraunces fonts
